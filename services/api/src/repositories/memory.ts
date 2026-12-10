@@ -405,6 +405,7 @@ export class InMemoryApiRepository implements ApiRepository {
     condicoesEnc: string;
     observacoesSaudeEnc: string;
     gestanteOuLactanteEnc: string;
+    responsavelCuidadorEnc: string | null;
     encryptionVersion: string;
   }): Promise<EncryptedHealthProfileRecord> {
     const now = new Date().toISOString();
@@ -426,6 +427,7 @@ export class InMemoryApiRepository implements ApiRepository {
     condicoesEnc: string;
     observacoesSaudeEnc: string;
     gestanteOuLactanteEnc: string;
+    responsavelCuidadorEnc: string | null;
     encryptionVersion: string;
   }): Promise<EncryptedHealthProfileRecord | null> {
     const found = this.profiles.get(input.id);
@@ -438,6 +440,7 @@ export class InMemoryApiRepository implements ApiRepository {
       condicoesEnc: input.condicoesEnc,
       observacoesSaudeEnc: input.observacoesSaudeEnc,
       gestanteOuLactanteEnc: input.gestanteOuLactanteEnc,
+      responsavelCuidadorEnc: input.responsavelCuidadorEnc,
       encryptionVersion: input.encryptionVersion,
       updatedAt: new Date().toISOString(),
     };

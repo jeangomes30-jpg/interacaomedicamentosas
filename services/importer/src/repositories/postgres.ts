@@ -10,10 +10,12 @@ import type {
   SevereReviewAction,
   SevereReviewQueueItem,
   Severity,
+  SpecialAttentionRuleType,
   StagingBatchRecord,
   StagingCandidatePairRecord,
   StagingDocumentRecord,
   StagingNormalizedMedRecord,
+  StagingSafetyRuleRecord,
   ValidationStatus,
 } from '../pipeline/types.js';
 import type { StagingSourceKey } from '../sources/policy.js';
@@ -388,12 +390,118 @@ export class PostgresImporterRepository implements ImporterRepository {
     }));
   }
 
+  async saveSafetyRuleCandidates(
+    rules: StagingSafetyRuleRecord[],
+  ): Promise<void> {
+    if (rules.length === 0) return;
+    const batchId = rules[0].batchId;
+    await this.pool.query(
+      'DELETE FROM import_staging_safety_rules WHERE batch_id = $1',
+      [batchId],
+    );
+    for (const r of rules) {
+      await this.pool.query(
+        `INSERT INTO import_staging_safety_rules
+          (id, batch_id, medication_id, medication_rxcui, medication_anvisa, medication_name,
+           rule_type, severity, min_age, max_age, match_value, summary, informative_note,
+           source_key, source_name, source_license, commercial_use_allowed,
+           document_reference, evidence_excerpt, base_version,
+           validation_status, validation_errors, requires_human_review)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22::jsonb, $23)`,
+        [
+          r.id,
+          r.batchId,
+          r.medicationId,
+          r.medicationRxcui,
+          r.medicationAnvisa,
+          r.medicationName,
+          r.ruleType,
+          r.severity,
+          r.minAge,
+          r.maxAge,
+          r.matchValue,
+          r.summary,
+          r.informativeNote,
+          r.sourceKey,
+          r.sourceName,
+          r.sourceLicense,
+          r.commercialUseAllowed,
+          r.documentReference,
+          r.evidenceExcerpt,
+          r.baseVersion,
+          r.validationStatus,
+          JSON.stringify(r.validationErrors),
+          r.requiresHumanReview,
+        ],
+      );
+    }
+  }
+
+  async updateSafetyRuleCandidates(
+    rules: StagingSafetyRuleRecord[],
+  ): Promise<void> {
+    for (const r of rules) {
+      await this.pool.query(
+        `UPDATE import_staging_safety_rules
+         SET validation_status = $2,
+             validation_errors = $3::jsonb,
+             requires_human_review = $4
+         WHERE id = $1`,
+        [
+          r.id,
+          r.validationStatus,
+          JSON.stringify(r.validationErrors),
+          r.requiresHumanReview,
+        ],
+      );
+    }
+  }
+
+  async listSafetyRuleCandidates(
+    batchId: string,
+  ): Promise<StagingSafetyRuleRecord[]> {
+    const result = await this.pool.query(
+      'SELECT * FROM import_staging_safety_rules WHERE batch_id = $1 ORDER BY rule_type ASC, medication_name ASC',
+      [batchId],
+    );
+    return result.rows.map((r) => ({
+      id: String(r.id),
+      batchId: String(r.batch_id),
+      medicationId: r.medication_id ? Number(r.medication_id) : null,
+      medicationRxcui: r.medication_rxcui ? String(r.medication_rxcui) : null,
+      medicationAnvisa: r.medication_anvisa ? String(r.medication_anvisa) : null,
+      medicationName: String(r.medication_name),
+      ruleType: r.rule_type as SpecialAttentionRuleType,
+      severity: r.severity as Severity,
+      minAge: r.min_age !== null && r.min_age !== undefined ? Number(r.min_age) : null,
+      maxAge: r.max_age !== null && r.max_age !== undefined ? Number(r.max_age) : null,
+      matchValue: r.match_value ? String(r.match_value) : null,
+      summary: String(r.summary),
+      informativeNote: String(r.informative_note),
+      sourceKey: r.source_key as StagingSourceKey,
+      sourceName: String(r.source_name),
+      sourceLicense: String(r.source_license),
+      commercialUseAllowed: Boolean(r.commercial_use_allowed),
+      documentReference: String(r.document_reference),
+      evidenceExcerpt: String(r.evidence_excerpt),
+      baseVersion: String(r.base_version),
+      validationStatus: r.validation_status as ValidationStatus,
+      validationErrors: Array.isArray(r.validation_errors)
+        ? r.validation_errors.map(String)
+        : [],
+      requiresHumanReview: Boolean(r.requires_human_review),
+    }));
+  }
+
   private mapReview(r: Record<string, unknown>): SevereReviewQueueItem {
     return {
       id: Number(r.id),
       batchId: String(r.batch_id),
       interactionId: r.interaction_id ? Number(r.interaction_id) : null,
       candidateId: r.candidate_id ? String(r.candidate_id) : null,
+      safetyRuleCandidateId: r.safety_rule_candidate_id
+        ? String(r.safety_rule_candidate_id)
+        : null,
       proposedAction: r.proposed_action as SevereReviewAction,
       proposedSeverity: r.proposed_severity
         ? (r.proposed_severity as Severity)
@@ -412,6 +520,7 @@ export class PostgresImporterRepository implements ImporterRepository {
     batchId: string;
     interactionId: number | null;
     candidateId: string | null;
+    safetyRuleCandidateId?: string | null;
     proposedAction: SevereReviewAction;
     proposedSeverity: Severity | null;
     sourceBatch: string;
@@ -419,13 +528,14 @@ export class PostgresImporterRepository implements ImporterRepository {
   }): Promise<SevereReviewQueueItem> {
     const result = await this.pool.query(
       `INSERT INTO severe_alert_review_queue
-        (batch_id, interaction_id, candidate_id, proposed_action, proposed_severity, source_batch, payload_json)
-       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+        (batch_id, interaction_id, candidate_id, safety_rule_candidate_id, proposed_action, proposed_severity, source_batch, payload_json)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
        RETURNING *`,
       [
         input.batchId,
         input.interactionId,
         input.candidateId,
+        input.safetyRuleCandidateId ?? null,
         input.proposedAction,
         input.proposedSeverity,
         input.sourceBatch,

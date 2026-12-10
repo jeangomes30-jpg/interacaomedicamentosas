@@ -11,6 +11,7 @@ import type {
   StagingCandidatePairRecord,
   StagingDocumentRecord,
   StagingNormalizedMedRecord,
+  StagingSafetyRuleRecord,
 } from '../pipeline/types.js';
 
 export class InMemoryImporterRepository implements ImporterRepository {
@@ -20,6 +21,7 @@ export class InMemoryImporterRepository implements ImporterRepository {
   readonly stagingDocuments = new Map<string, StagingDocumentRecord[]>();
   readonly normalizedMeds = new Map<string, StagingNormalizedMedRecord[]>();
   readonly candidatePairs = new Map<string, StagingCandidatePairRecord[]>();
+  readonly safetyRuleCandidates = new Map<string, StagingSafetyRuleRecord[]>();
   readonly reviewQueue = new Map<number, SevereReviewQueueItem>();
   readonly snapshots = new Map<string, KnowledgeBaseSnapshot>();
   readonly versions: Array<{
@@ -230,10 +232,37 @@ export class InMemoryImporterRepository implements ImporterRepository {
     }));
   }
 
+  async saveSafetyRuleCandidates(
+    rules: StagingSafetyRuleRecord[],
+  ): Promise<void> {
+    if (rules.length === 0) return;
+    const batchId = rules[0].batchId;
+    this.safetyRuleCandidates.set(
+      batchId,
+      rules.map((r) => ({ ...r, validationErrors: [...r.validationErrors] })),
+    );
+  }
+
+  async updateSafetyRuleCandidates(
+    rules: StagingSafetyRuleRecord[],
+  ): Promise<void> {
+    await this.saveSafetyRuleCandidates(rules);
+  }
+
+  async listSafetyRuleCandidates(
+    batchId: string,
+  ): Promise<StagingSafetyRuleRecord[]> {
+    return (this.safetyRuleCandidates.get(batchId) ?? []).map((r) => ({
+      ...r,
+      validationErrors: [...r.validationErrors],
+    }));
+  }
+
   async enqueueSevereReview(input: {
     batchId: string;
     interactionId: number | null;
     candidateId: string | null;
+    safetyRuleCandidateId?: string | null;
     proposedAction: SevereReviewAction;
     proposedSeverity: Severity | null;
     sourceBatch: string;
@@ -245,6 +274,7 @@ export class InMemoryImporterRepository implements ImporterRepository {
       batchId: input.batchId,
       interactionId: input.interactionId,
       candidateId: input.candidateId,
+      safetyRuleCandidateId: input.safetyRuleCandidateId ?? null,
       proposedAction: input.proposedAction,
       proposedSeverity: input.proposedSeverity,
       sourceBatch: input.sourceBatch,

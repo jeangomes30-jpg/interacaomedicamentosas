@@ -2,6 +2,15 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { ApiEnv } from '../config/env.js';
 import { getPlanPolicy } from '../domain/plans.js';
+import {
+  hasAlzheimerCondition,
+  hasTeaCondition,
+} from '../domain/specialConditions.js';
+import {
+  SEVERITY_RANK,
+  type KnownSeverity,
+  type SpecialAttentionGroup,
+} from '../engine/types.js';
 import type {
   ApiRepository,
   CreateMedicationListItemInput,
@@ -12,6 +21,7 @@ import {
   requireActiveLgpdConsent,
 } from '../security/authGuard.js';
 import type { HealthFieldCipher } from '../security/encryption.js';
+import { decryptProfile } from './perfisSaude.js';
 
 export interface MedicationListRouteDeps {
   env: ApiEnv;
@@ -28,31 +38,115 @@ function itemAad(userId: string, listId: string, itemId: string): string {
   return `mli:${userId}:${listId}:${itemId}:posologia_observacao`;
 }
 
+interface ItemSpecialAttentionMeta {
+  grupos: SpecialAttentionGroup[];
+  gravidadeMaxima: KnownSeverity | null;
+}
+
 function serializeList(
   record: EncryptedMedicationListRecord,
   cipher: HealthFieldCipher,
+  specialAttentionByMedId?: Map<number, ItemSpecialAttentionMeta>,
 ) {
   return {
     id: record.id,
     profile_id: record.profileId,
     nome: record.nome,
-    itens: record.itens.map((item) => ({
-      id: item.id,
-      medication_id: item.medicationId,
-      nome_canonico: item.medication.canonicalName,
-      principio_ativo: item.medication.activeIngredient,
-      sinonimos: item.medication.synonyms,
-      posologia_observacao: item.posologiaObservacaoEnc
-        ? cipher.decryptString(
-            item.posologiaObservacaoEnc,
-            itemAad(record.userId, record.id, item.id),
-          )
-        : null,
-      criado_em: item.createdAt,
-    })),
+    itens: record.itens.map((item) => {
+      const sa = specialAttentionByMedId?.get(item.medicationId);
+      return {
+        id: item.id,
+        medication_id: item.medicationId,
+        nome_canonico: item.medication.canonicalName,
+        principio_ativo: item.medication.activeIngredient,
+        sinonimos: item.medication.synonyms,
+        posologia_observacao: item.posologiaObservacaoEnc
+          ? cipher.decryptString(
+              item.posologiaObservacaoEnc,
+              itemAad(record.userId, record.id, item.id),
+            )
+          : null,
+        atencao_especial_grupos: sa?.grupos ?? [],
+        atencao_especial_gravidade_maxima: sa?.gravidadeMaxima ?? null,
+        criado_em: item.createdAt,
+      };
+    }),
     criado_em: record.createdAt,
     atualizado_em: record.updatedAt,
   };
+}
+
+async function computeSpecialAttentionMapForLists(
+  repo: ApiRepository,
+  cipher: HealthFieldCipher,
+  userId: string,
+  lists: EncryptedMedicationListRecord[],
+): Promise<Map<string, Map<number, ItemSpecialAttentionMeta>>> {
+  const result = new Map<string, Map<number, ItemSpecialAttentionMeta>>();
+  if (lists.length === 0) return result;
+
+  const uniqueProfileIds = Array.from(new Set(lists.map((l) => l.profileId)));
+  const profileGroups = new Map<
+    string,
+    { hasAlzheimer: boolean; hasTea: boolean; idade: number | null }
+  >();
+
+  for (const pid of uniqueProfileIds) {
+    const enc = await repo.findHealthProfileByIdAndUser(pid, userId);
+    if (!enc) continue;
+    const dec = decryptProfile(enc, cipher);
+    profileGroups.set(pid, {
+      hasAlzheimer: hasAlzheimerCondition(dec.condicoes),
+      hasTea: hasTeaCondition(dec.condicoes),
+      idade: dec.idade,
+    });
+  }
+
+  const allMedIds = Array.from(
+    new Set(lists.flatMap((l) => l.itens.map((i) => i.medicationId))),
+  );
+  if (allMedIds.length === 0) return result;
+
+  const rules = await repo.findActiveSafetyRulesForMedications(allMedIds);
+  const specialRules = rules.filter(
+    (r) => r.isActive && (r.ruleType === 'alzheimer' || r.ruleType === 'tea'),
+  );
+  if (specialRules.length === 0) return result;
+
+  for (const list of lists) {
+    const pg = profileGroups.get(list.profileId);
+    if (!pg || (!pg.hasAlzheimer && !pg.hasTea)) continue;
+
+    const mapForList = new Map<number, ItemSpecialAttentionMeta>();
+    for (const item of list.itens) {
+      const matching = specialRules.filter((r) => {
+        if (r.medicationId !== item.medicationId) return false;
+        if (r.ruleType === 'alzheimer' && !pg.hasAlzheimer) return false;
+        if (r.ruleType === 'tea' && !pg.hasTea) return false;
+        if (r.minAge !== null || r.maxAge !== null) {
+          if (pg.idade === null) return false;
+          if (r.minAge !== null && pg.idade < r.minAge) return false;
+          if (r.maxAge !== null && pg.idade > r.maxAge) return false;
+        }
+        return true;
+      });
+      if (matching.length === 0) continue;
+
+      const grupos = Array.from(
+        new Set(matching.map((r) => r.ruleType as SpecialAttentionGroup)),
+      );
+      let maxSev: KnownSeverity = matching[0].severity;
+      for (const r of matching) {
+        if (SEVERITY_RANK[r.severity] < SEVERITY_RANK[maxSev]) {
+          maxSev = r.severity;
+        }
+      }
+      mapForList.set(item.medicationId, { grupos, gravidadeMaxima: maxSev });
+    }
+    result.set(list.id, mapForList);
+  }
+
+  return result;
 }
 
 function parseListItems(rawItens: unknown):
@@ -168,9 +262,17 @@ export async function registerMedicationListRoutes(
         : undefined;
 
     const lists = await deps.repo.listMedicationListsByUser(user.id, profileId);
+    const specialMaps = await computeSpecialAttentionMapForLists(
+      deps.repo,
+      deps.cipher,
+      user.id,
+      lists,
+    );
 
     return reply.code(200).send({
-      listas: lists.map((l) => serializeList(l, deps.cipher!)),
+      listas: lists.map((l) =>
+        serializeList(l, deps.cipher!, specialMaps.get(l.id)),
+      ),
       base_conhecimento: knowledgeBaseMeta(),
     });
   });
@@ -194,8 +296,15 @@ export async function registerMedicationListRoutes(
       });
     }
 
+    const specialMaps = await computeSpecialAttentionMapForLists(
+      deps.repo,
+      deps.cipher,
+      user.id,
+      [found],
+    );
+
     return reply.code(200).send({
-      lista: serializeList(found, deps.cipher),
+      lista: serializeList(found, deps.cipher, specialMaps.get(found.id)),
       base_conhecimento: knowledgeBaseMeta(),
     });
   });

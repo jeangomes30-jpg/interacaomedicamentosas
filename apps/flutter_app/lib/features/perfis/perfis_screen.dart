@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/api_models.dart';
 import '../../core/services/api_client.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/informative_banner.dart';
 
 class PerfisScreen extends StatefulWidget {
@@ -24,6 +25,7 @@ class PerfisScreen extends StatefulWidget {
 
 class _PerfisScreenState extends State<PerfisScreen> {
   List<HealthProfileModel> _perfis = const [];
+  Map<String, List<MedicationListItemModel>> _medsByProfile = const {};
   ProfileQuotaModel? _cota;
   PlanPolicyModel? _planPolicyFromServer;
   bool _loading = true;
@@ -69,8 +71,34 @@ class _PerfisScreenState extends State<PerfisScreen> {
           cota?.plano ?? widget.authController.user?.plano.codigo ?? 'gratuito';
       final matchingPlan = planos.where((p) => p.codigo == currentCode);
 
+      final medsByProfile = <String, List<MedicationListItemModel>>{};
+      try {
+        final listasData =
+            await widget.apiClient.getJson('/listas-medicamentos');
+        final listas = ((listasData['listas'] as List<dynamic>?) ?? const [])
+            .map(
+              (e) => MedicationListModel.fromJson(e as Map<String, dynamic>),
+            )
+            .toList();
+        for (final list in listas) {
+          final bucket = medsByProfile.putIfAbsent(
+            list.profileId,
+            () => <MedicationListItemModel>[],
+          );
+          for (final item in list.itens) {
+            if (!bucket.any((m) => m.medicationId == item.medicationId)) {
+              bucket.add(item);
+            }
+          }
+        }
+      } catch (_) {
+        // Falha secundaria ao listar medicamentos nao bloqueia exibicao dos perfis
+      }
+      if (!mounted) return;
+
       setState(() {
         _perfis = perfis;
+        _medsByProfile = medsByProfile;
         _cota = cota;
         _planPolicyFromServer =
             matchingPlan.isNotEmpty ? matchingPlan.first : null;
@@ -371,6 +399,50 @@ class _PerfisScreenState extends State<PerfisScreen> {
                                     ),
                                   ],
                                 ),
+                                if (profile.hasSpecialAttention) ...[
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      if (profile.hasAlzheimer)
+                                        _SpecialAttentionProfileBadge(
+                                          label: 'Atenção especial: Alzheimer',
+                                          icon: Icons.psychology_outlined,
+                                        ),
+                                      if (profile.hasTea)
+                                        _SpecialAttentionProfileBadge(
+                                          label: 'Atenção especial: TEA',
+                                          icon: Icons.diversity_1_outlined,
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                                if (profile.responsavelCuidador != null &&
+                                    profile.responsavelCuidador!
+                                        .isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.supervisor_account_outlined,
+                                        size: 16,
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          'Cuidador / responsável: ${profile.responsavelCuidador}',
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                                 if (profile.alergias.isNotEmpty ||
                                     profile.condicoes.isNotEmpty) ...[
                                   const SizedBox(height: 12),
@@ -388,7 +460,7 @@ class _PerfisScreenState extends State<PerfisScreen> {
                                           label: Text('Alergia: $a'),
                                         ),
                                       ),
-                                      ...profile.condicoes.map(
+                                      ...profile.otherConditions.map(
                                         (c) => Chip(
                                           visualDensity: VisualDensity.compact,
                                           avatar: const Icon(
@@ -399,6 +471,85 @@ class _PerfisScreenState extends State<PerfisScreen> {
                                         ),
                                       ),
                                     ],
+                                  ),
+                                ],
+                                if ((_medsByProfile[profile.id] ?? const [])
+                                    .isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    'Medicamentos em uso:',
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: (_medsByProfile[profile.id] ??
+                                            const [])
+                                        .map((med) {
+                                      final sevPalette =
+                                          AppTheme.severityOf(context);
+                                      final hasAlert = med.hasSpecialAttention;
+                                      final sevColors = hasAlert
+                                          ? sevPalette.forSeverity(
+                                              med.atencaoEspecialGravidadeMaxima ??
+                                                  'moderada',
+                                            )
+                                          : null;
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: hasAlert
+                                              ? sevColors!.background
+                                              : colors.surfaceContainerHighest,
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: hasAlert
+                                                ? sevColors!.border
+                                                : colors.outlineVariant,
+                                            width: hasAlert ? 1.5 : 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              hasAlert
+                                                  ? Icons.priority_high_rounded
+                                                  : Icons.medication_outlined,
+                                              size: 15,
+                                              color: hasAlert
+                                                  ? sevColors!.foreground
+                                                  : colors.onSurfaceVariant,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Flexible(
+                                              child: Text(
+                                                hasAlert
+                                                    ? '${med.nomeCanonico} • Atenção especial'
+                                                    : med.nomeCanonico,
+                                                style: theme
+                                                    .textTheme.labelMedium
+                                                    ?.copyWith(
+                                                  fontWeight: hasAlert
+                                                      ? FontWeight.w700
+                                                      : FontWeight.w500,
+                                                  color: hasAlert
+                                                      ? sevColors!.foreground
+                                                      : colors.onSurface,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
                                 ],
                                 if (profile.observacoesSaude.isNotEmpty) ...[
@@ -459,8 +610,11 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
   late final TextEditingController _idadeController;
   late final TextEditingController _alergiasController;
   late final TextEditingController _condicoesController;
+  late final TextEditingController _responsavelController;
   late final TextEditingController _observacoesController;
   late String _gestacao;
+  late bool _hasAlzheimer;
+  late bool _hasTea;
   bool _saving = false;
   String? _error;
 
@@ -475,20 +629,37 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
     _alergiasController = TextEditingController(
       text: e?.alergias.join(', ') ?? '',
     );
+    _hasAlzheimer = e?.hasAlzheimer ?? false;
+    _hasTea = e?.hasTea ?? false;
     _condicoesController = TextEditingController(
-      text: e?.condicoes.join(', ') ?? '',
+      text: e?.otherConditions.join(', ') ?? '',
+    );
+    _responsavelController = TextEditingController(
+      text: e?.responsavelCuidador ?? '',
     );
     _observacoesController =
         TextEditingController(text: e?.observacoesSaude ?? '');
     _gestacao = e?.gestanteOuLactante ?? 'nao_informado';
+    _idadeController.addListener(_onIdadeChanged);
+  }
+
+  void _onIdadeChanged() {
+    setState(() {});
+  }
+
+  bool get _isMinor {
+    final parsed = int.tryParse(_idadeController.text.trim());
+    return parsed != null && parsed < 18;
   }
 
   @override
   void dispose() {
+    _idadeController.removeListener(_onIdadeChanged);
     _apelidoController.dispose();
     _idadeController.dispose();
     _alergiasController.dispose();
     _condicoesController.dispose();
+    _responsavelController.dispose();
     _observacoesController.dispose();
     super.dispose();
   }
@@ -511,13 +682,21 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
 
     final idadeText = _idadeController.text.trim();
     final int? idade = idadeText.isEmpty ? null : int.tryParse(idadeText);
+    final responsavel = _responsavelController.text.trim();
+
+    final condicoes = <String>[
+      if (_hasAlzheimer) SpecialConditionCodes.alzheimer,
+      if (_hasTea) SpecialConditionCodes.tea,
+      ..._splitComma(_condicoesController.text),
+    ];
 
     final payload = <String, dynamic>{
       'apelido': _apelidoController.text.trim(),
       'idade': idade,
       'alergias': _splitComma(_alergiasController.text),
-      'condicoes': _splitComma(_condicoesController.text),
+      'condicoes': condicoes,
       'gestante_ou_lactante': _gestacao,
+      'responsavel_cuidador': responsavel.isEmpty ? null : responsavel,
       'observacoes_saude': _observacoesController.text.trim(),
     };
 
@@ -635,11 +814,129 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                Material(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .secondaryContainer
+                      .withValues(alpha: 0.45),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Atenção especial (opcional)',
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Marcar esta opção faz o app mostrar atenções especiais registradas na base para os remédios deste perfil.',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                        ),
+                        CheckboxListTile(
+                          key: const ValueKey('profile-alzheimer-checkbox'),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _hasAlzheimer,
+                          title:
+                              const Text(SpecialConditionCodes.alzheimerLabel),
+                          onChanged: _saving
+                              ? null
+                              : (v) =>
+                                  setState(() => _hasAlzheimer = v ?? false),
+                        ),
+                        CheckboxListTile(
+                          key: const ValueKey('profile-tea-checkbox'),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _hasTea,
+                          title: const Text(SpecialConditionCodes.teaLabel),
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() => _hasTea = v ?? false),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (_isMinor) ...[
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.tertiaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.family_restroom_outlined,
+                          size: 18,
+                          color:
+                              Theme.of(context).colorScheme.onTertiaryContainer,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Perfil de menor de idade (LGPD): o cadastro e o consentimento devem ser feitos pelo responsável legal.',
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onTertiaryContainer,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                TextFormField(
+                  key: const ValueKey('profile-responsavel-field'),
+                  controller: _responsavelController,
+                  decoration: InputDecoration(
+                    labelText: _isMinor
+                        ? 'Cuidador / responsável legal *'
+                        : 'Cuidador / responsável (opcional)',
+                    hintText: 'Nome do cuidador ou responsável',
+                  ),
+                  validator: (v) {
+                    final trimmed = v?.trim() ?? '';
+                    if (_isMinor && trimmed.length < 2) {
+                      return 'Informe o responsável legal para perfil de menor de idade.';
+                    }
+                    if (trimmed.length > 120) {
+                      return 'Informe no máximo 120 caracteres.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
                 TextFormField(
                   key: const ValueKey('profile-condicoes-field'),
                   controller: _condicoesController,
                   decoration: const InputDecoration(
-                    labelText: 'Condições de saúde (separadas por vírgula)',
+                    labelText: 'Outras condições de saúde (separadas por vírgula)',
                     hintText: 'Ex.: Condição renal, Condição hepática',
                   ),
                 ),
@@ -683,6 +980,45 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
               : const Text('Salvar'),
         ),
       ],
+    );
+  }
+}
+
+class _SpecialAttentionProfileBadge extends StatelessWidget {
+  const _SpecialAttentionProfileBadge({
+    required this.label,
+    required this.icon,
+  });
+
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: colors.tertiaryContainer,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.tertiary.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: colors.onTertiaryContainer),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: colors.onTertiaryContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

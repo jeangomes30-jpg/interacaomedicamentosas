@@ -5,7 +5,16 @@
 
 export type InteractionSeverity = 'grave' | 'moderada' | 'leve' | 'nenhuma';
 export type KnownSeverity = 'grave' | 'moderada' | 'leve';
-export type SafetyRuleType = 'idade' | 'alergia' | 'gestacao' | 'rim' | 'figado';
+export type SafetyRuleType =
+  | 'idade'
+  | 'alergia'
+  | 'gestacao'
+  | 'rim'
+  | 'figado'
+  | 'alzheimer'
+  | 'tea';
+
+export type SpecialAttentionGroup = 'alzheimer' | 'tea';
 
 export type EngineResultItemType =
   | 'par_medicamentos'
@@ -104,6 +113,20 @@ export interface EngineResultItem {
   versao_base: string;
 }
 
+export interface SpecialAttentionItem {
+  grupo: SpecialAttentionGroup;
+  grupo_rotulo: string;
+  medicamento: EngineResultMedicationRef;
+  gravidade: KnownSeverity;
+  resumo: string;
+  nota_informativa: string;
+  criterio: string;
+  source_name: string;
+  base_version: string;
+  fonte: string;
+  versao_base: string;
+}
+
 export interface EngineEvaluationResult {
   aviso_informativo: string;
   base_conhecimento: KnowledgeBaseMetadata;
@@ -116,6 +139,8 @@ export interface EngineEvaluationResult {
     leves: number;
     sem_interacao_conhecida: number;
     alertas_perfil: number;
+    atencao_especial: number;
   };
+  atencao_especial: SpecialAttentionItem[];
   itens: EngineResultItem[];
 }

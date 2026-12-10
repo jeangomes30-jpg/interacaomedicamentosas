@@ -7,8 +7,14 @@ import {
   normalizeStagedMedications,
   type NormalizationResolvers,
 } from './step3_normalizer.js';
-import { extractCandidatePairs } from './step4_extractor.js';
-import { validateCandidatePairs } from './step5_validator.js';
+import {
+  extractCandidatePairs,
+  extractSpecialAttentionRules,
+} from './step4_extractor.js';
+import {
+  validateCandidatePairs,
+  validateSpecialAttentionRules,
+} from './step5_validator.js';
 import {
   enqueueSevereAlertsForReview,
   submitHumanReviewDecision,
@@ -22,12 +28,14 @@ import type {
   StagingBatchRecord,
   StagingCandidatePairRecord,
   StagingNormalizedMedRecord,
+  StagingSafetyRuleRecord,
 } from './types.js';
 
 export interface PipelineStagingResult {
   batch: StagingBatchRecord;
   normalizedMeds: StagingNormalizedMedRecord[];
   candidates: StagingCandidatePairRecord[];
+  safetyRuleCandidates: StagingSafetyRuleRecord[];
   queuedSevereReviews: SevereReviewQueueItem[];
 }
 
@@ -76,8 +84,12 @@ export class ImporterPipeline {
       upsertMissingFromOfficialSources: options.upsertMissingFromOfficialSources,
     });
 
-    // Passo 4: Extracao de pares candidatos das bulas (openFDA / DailyMed)
+    // Passo 4: Extracao de pares candidatos e regras de atencao especial das bulas (openFDA / DailyMed)
     await extractCandidatePairs({
+      repo: this.repo,
+      batchId: stagedBatch.id,
+    });
+    await extractSpecialAttentionRules({
       repo: this.repo,
       batchId: stagedBatch.id,
     });
@@ -88,8 +100,12 @@ export class ImporterPipeline {
         repo: this.repo,
         batchId: stagedBatch.id,
       });
+    const { safetyRuleCandidates } = await validateSpecialAttentionRules({
+      repo: this.repo,
+      batchId: stagedBatch.id,
+    });
 
-    // Passo 6: Enfileiramento obrigatorio de alertas graves novos/alterados/removidos
+    // Passo 6: Enfileiramento obrigatorio de alertas graves e regras Alzheimer/TEA
     const { batch, queuedItems } = await enqueueSevereAlertsForReview({
       repo: this.repo,
       batchId: stagedBatch.id,
@@ -100,6 +116,7 @@ export class ImporterPipeline {
       batch,
       normalizedMeds,
       candidates,
+      safetyRuleCandidates,
       queuedSevereReviews: queuedItems,
     };
   }

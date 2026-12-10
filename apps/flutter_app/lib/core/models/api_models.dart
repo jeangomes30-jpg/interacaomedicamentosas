@@ -127,6 +127,49 @@ class KnowledgeBaseMeta {
   }
 }
 
+class SpecialConditionCodes {
+  static const String alzheimer = 'doenca_alzheimer';
+  static const String tea = 'tea_transtorno_espectro_autista';
+
+  static const String alzheimerLabel = 'Doença de Alzheimer';
+  static const String teaLabel = 'TEA — Transtorno do Espectro Autista';
+
+  static String _norm(String raw) => raw.trim().toLowerCase();
+
+  static bool isAlzheimer(String value) {
+    final n = _norm(value);
+    return n == alzheimer ||
+        n == 'alzheimer' ||
+        n == 'doença de alzheimer' ||
+        n == 'doenca de alzheimer' ||
+        n.contains('alzheimer');
+  }
+
+  static bool isTea(String value) {
+    final n = _norm(value);
+    return n == tea ||
+        n == 'tea' ||
+        n == 'autismo' ||
+        n == 'transtorno do espectro autista' ||
+        n == 'espectro autista' ||
+        n.contains('espectro autista');
+  }
+
+  static String displayLabel(String codeOrText) {
+    if (isAlzheimer(codeOrText)) return alzheimerLabel;
+    if (isTea(codeOrText)) return teaLabel;
+    return codeOrText;
+  }
+
+  static String badgeLabelForGroup(String group) {
+    return switch (group.toLowerCase()) {
+      'alzheimer' => 'Atenção especial: Alzheimer',
+      'tea' => 'Atenção especial: TEA',
+      _ => 'Atenção especial',
+    };
+  }
+}
+
 class HealthProfileModel {
   const HealthProfileModel({
     required this.id,
@@ -136,6 +179,7 @@ class HealthProfileModel {
     required this.condicoes,
     required this.observacoesSaude,
     required this.gestanteOuLactante,
+    this.responsavelCuidador,
     required this.criptografia,
     required this.criadoEm,
     required this.atualizadoEm,
@@ -148,9 +192,22 @@ class HealthProfileModel {
   final List<String> condicoes;
   final String observacoesSaude;
   final String gestanteOuLactante;
+  final String? responsavelCuidador;
   final String criptografia;
   final String criadoEm;
   final String atualizadoEm;
+
+  bool get hasAlzheimer => condicoes.any(SpecialConditionCodes.isAlzheimer);
+  bool get hasTea => condicoes.any(SpecialConditionCodes.isTea);
+  bool get hasSpecialAttention => hasAlzheimer || hasTea;
+
+  List<String> get otherConditions => condicoes
+      .where(
+        (c) =>
+            !SpecialConditionCodes.isAlzheimer(c) &&
+            !SpecialConditionCodes.isTea(c),
+      )
+      .toList();
 
   factory HealthProfileModel.fromJson(Map<String, dynamic> json) {
     return HealthProfileModel(
@@ -166,6 +223,7 @@ class HealthProfileModel {
       observacoesSaude: (json['observacoes_saude'] as String?) ?? '',
       gestanteOuLactante:
           (json['gestante_ou_lactante'] as String?) ?? 'nao_informado',
+      responsavelCuidador: json['responsavel_cuidador'] as String?,
       criptografia: (json['criptografia'] as String?) ?? '',
       criadoEm: (json['criado_em'] as String?) ?? '',
       atualizadoEm: (json['atualizado_em'] as String?) ?? '',
@@ -230,6 +288,8 @@ class MedicationListItemModel {
     required this.principioAtivo,
     required this.sinonimos,
     this.posologiaObservacao,
+    this.atencaoEspecialGrupos = const [],
+    this.atencaoEspecialGravidadeMaxima,
   });
 
   final String? id;
@@ -238,6 +298,10 @@ class MedicationListItemModel {
   final String principioAtivo;
   final List<String> sinonimos;
   final String? posologiaObservacao;
+  final List<String> atencaoEspecialGrupos;
+  final String? atencaoEspecialGravidadeMaxima;
+
+  bool get hasSpecialAttention => atencaoEspecialGrupos.isNotEmpty;
 
   factory MedicationListItemModel.fromJson(Map<String, dynamic> json) {
     return MedicationListItemModel(
@@ -249,6 +313,12 @@ class MedicationListItemModel {
           .map((e) => e.toString())
           .toList(),
       posologiaObservacao: json['posologia_observacao'] as String?,
+      atencaoEspecialGrupos:
+          ((json['atencao_especial_grupos'] as List<dynamic>?) ?? const [])
+              .map((e) => e.toString())
+              .toList(),
+      atencaoEspecialGravidadeMaxima:
+          json['atencao_especial_gravidade_maxima'] as String?,
     );
   }
 
@@ -376,6 +446,52 @@ class InteractionResultItem {
   }
 }
 
+class SpecialAttentionItemModel {
+  const SpecialAttentionItemModel({
+    required this.grupo,
+    required this.grupoRotulo,
+    required this.medicamento,
+    required this.gravidade,
+    required this.resumo,
+    required this.notaInformativa,
+    required this.criterio,
+    required this.sourceName,
+    required this.baseVersion,
+  });
+
+  final String grupo;
+  final String grupoRotulo;
+  final InteractionMedicationRef medicamento;
+  final String gravidade;
+  final String resumo;
+  final String notaInformativa;
+  final String criterio;
+  final String sourceName;
+  final String baseVersion;
+
+  factory SpecialAttentionItemModel.fromJson(Map<String, dynamic> json) {
+    return SpecialAttentionItemModel(
+      grupo: (json['grupo'] as String?) ?? '',
+      grupoRotulo: (json['grupo_rotulo'] as String?) ??
+          SpecialConditionCodes.badgeLabelForGroup(
+            (json['grupo'] as String?) ?? '',
+          ),
+      medicamento: InteractionMedicationRef.fromJson(
+        (json['medicamento'] as Map<String, dynamic>?) ?? const {},
+      ),
+      gravidade: (json['gravidade'] as String?) ?? 'moderada',
+      resumo: (json['resumo'] as String?) ?? '',
+      notaInformativa: (json['nota_informativa'] as String?) ?? '',
+      criterio: (json['criterio'] as String?) ?? '',
+      sourceName:
+          (json['source_name'] as String?) ?? (json['fonte'] as String?) ?? '',
+      baseVersion: (json['base_version'] as String?) ??
+          (json['versao_base'] as String?) ??
+          '',
+    );
+  }
+}
+
 class InteractionSummaryModel {
   const InteractionSummaryModel({
     required this.totalMedicamentos,
@@ -385,6 +501,7 @@ class InteractionSummaryModel {
     required this.leves,
     required this.semInteracaoConhecida,
     required this.alertasPerfil,
+    this.atencaoEspecial = 0,
   });
 
   final int totalMedicamentos;
@@ -394,6 +511,7 @@ class InteractionSummaryModel {
   final int leves;
   final int semInteracaoConhecida;
   final int alertasPerfil;
+  final int atencaoEspecial;
 
   factory InteractionSummaryModel.fromJson(Map<String, dynamic> json) {
     return InteractionSummaryModel(
@@ -406,6 +524,7 @@ class InteractionSummaryModel {
       semInteracaoConhecida:
           (json['sem_interacao_conhecida'] as num?)?.toInt() ?? 0,
       alertasPerfil: (json['alertas_perfil'] as num?)?.toInt() ?? 0,
+      atencaoEspecial: (json['atencao_especial'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -421,6 +540,7 @@ class InteractionEvaluationResponse {
     required this.baseConhecimento,
     required this.alertasGravesBloqueados,
     required this.resumo,
+    this.atencaoEspecial = const [],
     required this.itens,
   });
 
@@ -433,6 +553,7 @@ class InteractionEvaluationResponse {
   final KnowledgeBaseMeta baseConhecimento;
   final bool alertasGravesBloqueados;
   final InteractionSummaryModel resumo;
+  final List<SpecialAttentionItemModel> atencaoEspecial;
   final List<InteractionResultItem> itens;
 
   factory InteractionEvaluationResponse.fromJson(Map<String, dynamic> json) {
@@ -451,6 +572,14 @@ class InteractionEvaluationResponse {
       resumo: InteractionSummaryModel.fromJson(
         (json['resumo'] as Map<String, dynamic>?) ?? const {},
       ),
+      atencaoEspecial:
+          ((json['atencao_especial'] as List<dynamic>?) ?? const [])
+              .map(
+                (e) => SpecialAttentionItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList(),
       itens: ((json['itens'] as List<dynamic>?) ?? const [])
           .map((e) => InteractionResultItem.fromJson(e as Map<String, dynamic>))
           .toList(),

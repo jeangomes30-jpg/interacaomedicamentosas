@@ -1,6 +1,15 @@
 import type { StagingSourceKey } from '../sources/policy.js';
 
 export type Severity = 'leve' | 'moderada' | 'grave';
+export type SpecialAttentionRuleType = 'alzheimer' | 'tea';
+
+export interface OfficialLabelSections {
+  boxedWarning?: string;
+  warningsAndCautions?: string;
+  geriatricUse?: string;
+  pediatricUse?: string;
+  indicationsAndUsage?: string;
+}
 
 export type BatchStatus =
   | 'coletado'
@@ -62,6 +71,8 @@ export interface RawCollectedDocument {
   activeIngredient?: string;
   anvisaRegistration?: string;
   synonyms?: string[];
+  documentReference?: string;
+  labelSections?: OfficialLabelSections;
   /** Secao drug_interactions (openFDA) ou SPL 34073-7 (DailyMed) ou nota de pesquisa */
   drugInteractionsText: string;
   rawPayload: Record<string, unknown>;
@@ -125,11 +136,38 @@ export interface StagingCandidatePairRecord {
   requiresHumanReview: boolean;
 }
 
+export interface StagingSafetyRuleRecord {
+  id: string;
+  batchId: string;
+  medicationId: number | null;
+  medicationRxcui: string | null;
+  medicationAnvisa: string | null;
+  medicationName: string;
+  ruleType: SpecialAttentionRuleType;
+  severity: Severity;
+  minAge: number | null;
+  maxAge: number | null;
+  matchValue: string | null;
+  summary: string;
+  informativeNote: string;
+  sourceKey: StagingSourceKey;
+  sourceName: string;
+  sourceLicense: string;
+  commercialUseAllowed: boolean;
+  documentReference: string;
+  evidenceExcerpt: string;
+  baseVersion: string;
+  validationStatus: ValidationStatus;
+  validationErrors: string[];
+  requiresHumanReview: boolean;
+}
+
 export interface SevereReviewQueueItem {
   id: number;
   batchId: string;
   interactionId: number | null;
   candidateId: string | null;
+  safetyRuleCandidateId?: string | null;
   proposedAction: SevereReviewAction;
   proposedSeverity: Severity | null;
   sourceBatch: string;
@@ -195,11 +233,16 @@ export interface ImporterRepository {
   updateCandidatePairs(pairs: StagingCandidatePairRecord[]): Promise<void>;
   listCandidatePairs(batchId: string): Promise<StagingCandidatePairRecord[]>;
 
+  saveSafetyRuleCandidates(rules: StagingSafetyRuleRecord[]): Promise<void>;
+  updateSafetyRuleCandidates(rules: StagingSafetyRuleRecord[]): Promise<void>;
+  listSafetyRuleCandidates(batchId: string): Promise<StagingSafetyRuleRecord[]>;
+
   // Severe Alert Human Review Queue (Regra 5)
   enqueueSevereReview(input: {
     batchId: string;
     interactionId: number | null;
     candidateId: string | null;
+    safetyRuleCandidateId?: string | null;
     proposedAction: SevereReviewAction;
     proposedSeverity: Severity | null;
     sourceBatch: string;

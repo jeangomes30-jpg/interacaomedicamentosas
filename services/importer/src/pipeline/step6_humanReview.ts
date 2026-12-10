@@ -103,6 +103,44 @@ export async function enqueueSevereAlertsForReview(options: {
     queuedItems.push(queued);
   }
 
+  // 3. Regras candidatas validas de atencao especial (Alzheimer e TEA — Prompt 18 / Regra 5)
+  const safetyRuleCandidates = await options.repo.listSafetyRuleCandidates(
+    options.batchId,
+  );
+  for (const rule of safetyRuleCandidates) {
+    if (rule.validationStatus !== 'valido' || !rule.requiresHumanReview) {
+      continue;
+    }
+    const queued = await options.repo.enqueueSevereReview({
+      batchId: options.batchId,
+      interactionId: null,
+      candidateId: null,
+      safetyRuleCandidateId: rule.id,
+      proposedAction: 'novo',
+      proposedSeverity: rule.severity,
+      sourceBatch: batchRecord.targetVersion,
+      payload: {
+        kind: 'special_attention_rule',
+        ruleType: rule.ruleType,
+        medicationId: rule.medicationId,
+        medicationName: rule.medicationName,
+        medicationRxcui: rule.medicationRxcui,
+        medicationAnvisa: rule.medicationAnvisa,
+        minAge: rule.minAge,
+        maxAge: rule.maxAge,
+        severity: rule.severity,
+        summary: rule.summary,
+        informativeNote: rule.informativeNote,
+        sourceKey: rule.sourceKey,
+        sourceName: rule.sourceName,
+        documentReference: rule.documentReference,
+        evidenceExcerpt: rule.evidenceExcerpt,
+        baseVersion: rule.baseVersion,
+      },
+    });
+    queuedItems.push(queued);
+  }
+
   const nextStatus =
     queuedItems.length > 0
       ? 'aguardando_revisao_humana'

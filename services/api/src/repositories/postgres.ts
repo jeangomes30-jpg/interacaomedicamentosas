@@ -62,6 +62,9 @@ function mapProfile(row: Record<string, unknown>): EncryptedHealthProfileRecord 
     condicoesEnc: String(row.condicoes_enc),
     observacoesSaudeEnc: String(row.observacoes_saude_enc),
     gestanteOuLactanteEnc: String(row.gestante_ou_lactante_enc),
+    responsavelCuidadorEnc: row.responsavel_cuidador_enc
+      ? String(row.responsavel_cuidador_enc)
+      : null,
     encryptionVersion: String(row.encryption_version),
     createdAt: toIso(row.created_at as Date | string),
     updatedAt: toIso(row.updated_at as Date | string),
@@ -217,12 +220,13 @@ export class PostgresApiRepository implements ApiRepository {
     condicoesEnc: string;
     observacoesSaudeEnc: string;
     gestanteOuLactanteEnc: string;
+    responsavelCuidadorEnc: string | null;
     encryptionVersion: string;
   }): Promise<EncryptedHealthProfileRecord> {
     const result = await this.pool.query(
       `INSERT INTO health_profiles
-        (id, user_id, apelido, idade_enc, alergias_enc, condicoes_enc, observacoes_saude_enc, gestante_ou_lactante_enc, encryption_version)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        (id, user_id, apelido, idade_enc, alergias_enc, condicoes_enc, observacoes_saude_enc, gestante_ou_lactante_enc, responsavel_cuidador_enc, encryption_version)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING *`,
       [
         input.id,
@@ -233,6 +237,7 @@ export class PostgresApiRepository implements ApiRepository {
         input.condicoesEnc,
         input.observacoesSaudeEnc,
         input.gestanteOuLactanteEnc,
+        input.responsavelCuidadorEnc,
         input.encryptionVersion,
       ],
     );
@@ -248,6 +253,7 @@ export class PostgresApiRepository implements ApiRepository {
     condicoesEnc: string;
     observacoesSaudeEnc: string;
     gestanteOuLactanteEnc: string;
+    responsavelCuidadorEnc: string | null;
     encryptionVersion: string;
   }): Promise<EncryptedHealthProfileRecord | null> {
     const result = await this.pool.query(
@@ -258,7 +264,8 @@ export class PostgresApiRepository implements ApiRepository {
            condicoes_enc = $6,
            observacoes_saude_enc = $7,
            gestante_ou_lactante_enc = $8,
-           encryption_version = $9,
+           responsavel_cuidador_enc = $9,
+           encryption_version = $10,
            updated_at = NOW()
        WHERE id = $1 AND user_id = $2
        RETURNING *`,
@@ -271,6 +278,7 @@ export class PostgresApiRepository implements ApiRepository {
         input.condicoesEnc,
         input.observacoesSaudeEnc,
         input.gestanteOuLactanteEnc,
+        input.responsavelCuidadorEnc,
         input.encryptionVersion,
       ],
     );

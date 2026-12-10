@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   assertAllowedSourceUrl,
+  buildSpecialAttentionPdfInput,
   extractDailyMedSection34073,
   ForbiddenSourceError,
+  generateSpecialAttentionReviewPdf,
   ImporterPipeline,
   InMemoryImporterRepository,
   SOURCE_REGISTRY,
@@ -488,4 +490,148 @@ test('Parser DailyMed SPL LOINC 34073-7 captura secoes aninhadas e Step 4 priori
   assert.equal(staged.candidates.length, 1);
   assert.equal(staged.candidates[0].severity, 'grave');
   assert.equal(staged.batch.status, 'aguardando_revisao_humana');
+});
+
+test('Extracao e validacao de regras de atencao especial (Alzheimer e TEA), rejeicao CC BY-NC/nao normalizado, fila humana e relatorio PDF', async () => {
+  const repo = new InMemoryImporterRepository({
+    medications: createFictitiousCatalog(),
+    initialVersion: {
+      sourceName: 'Base Propria InteracaoMed',
+      version: '0.3.0-motor-ficticio',
+    },
+  });
+  const pipeline = new ImporterPipeline(repo);
+
+  const staged = await pipeline.runSteps1To6({
+    targetVersion: '1.1.0-teste-atencao-especial',
+    sourceName: 'Base Propria InteracaoMed',
+    adapters: [
+      {
+        sourceKey: 'openfda_label',
+        sourceUrl: SOURCE_REGISTRY.openfda_label.baseUrl,
+        async collect() {
+          return [
+            {
+              sourceKey: 'openfda_label',
+              sourceUrl: SOURCE_REGISTRY.openfda_label.baseUrl,
+              externalId: 'fda-special-ficticio-1',
+              documentReference: 'openFDA Drug Label id=fda-special-ficticio-1',
+              medicationName: 'MedAlfa 500mg',
+              activeIngredient: 'Alfamida Ficticia',
+              drugInteractionsText: '',
+              labelSections: {
+                boxedWarning:
+                  'WARNING: Increased mortality in elderly patients with dementia-related psychosis including Alzheimer disease.',
+                pediatricUse:
+                  'Safety and effectiveness in pediatric patients ages 5 to 16 years with irritability associated with autistic disorder were evaluated with caution for sedation.',
+              },
+              rawPayload: {},
+            },
+            {
+              sourceKey: 'openfda_label',
+              sourceUrl: SOURCE_REGISTRY.openfda_label.baseUrl,
+              externalId: 'fda-special-unnormalized',
+              documentReference: 'openFDA Drug Label id=fda-special-unnormalized',
+              medicationName: 'MedicamentoNaoNormalizadoFicticio',
+              activeIngredient: 'SemCatalogo',
+              drugInteractionsText: '',
+              labelSections: {
+                geriatricUse:
+                  'Elderly patients with Alzheimer disease may experience sedation and increased risk of falls.',
+              },
+              rawPayload: {},
+            },
+          ];
+        },
+      },
+      {
+        sourceKey: 'drugbank_open',
+        sourceUrl: SOURCE_REGISTRY.drugbank_open.baseUrl,
+        async collect() {
+          return [
+            {
+              sourceKey: 'drugbank_open',
+              sourceUrl: SOURCE_REGISTRY.drugbank_open.baseUrl,
+              externalId: 'db-special-cc-by-nc',
+              documentReference: 'DrugBank Open CC BY-NC',
+              medicationName: 'MedBeta 20mg',
+              activeIngredient: 'Betazol Ficticio',
+              drugInteractionsText: '',
+              labelSections: {
+                geriatricUse:
+                  'Elderly patients with dementia may have increased risk of confusion and falls.',
+              },
+              rawPayload: { license: 'CC BY-NC 4.0', researchOnly: true },
+            },
+          ];
+        },
+      },
+    ],
+    resolvers: createFictitiousResolvers(),
+  });
+
+  // MedAlfa gerou 1 regra Alzheimer (grave) + 1 regra TEA (5..16 anos) validas
+  const validRules = staged.safetyRuleCandidates.filter(
+    (r) => r.validationStatus === 'valido',
+  );
+  assert.equal(validRules.length, 2);
+  const alz = validRules.find((r) => r.ruleType === 'alzheimer');
+  const tea = validRules.find((r) => r.ruleType === 'tea');
+  assert.ok(alz);
+  assert.equal(alz.severity, 'grave');
+  assert.ok(tea);
+  assert.equal(tea.minAge, 5);
+  assert.equal(tea.maxAge, 16);
+
+  // Nao normalizado e CC BY-NC foram rejeitados no Passo 5 e NAO entraram na fila
+  const rejectedUnnorm = staged.safetyRuleCandidates.find(
+    (r) => r.medicationName === 'MedicamentoNaoNormalizadoFicticio',
+  );
+  assert.equal(rejectedUnnorm.validationStatus, 'invalido');
+  const rejectedCcByNc = staged.safetyRuleCandidates.find(
+    (r) => r.sourceKey === 'drugbank_open',
+  );
+  assert.equal(rejectedCcByNc.validationStatus, 'rejeitado_licenca_nao_comercial');
+
+  // Apenas os 2 itens validos entraram na fila de revisao humana (bloqueando publicacao)
+  assert.equal(staged.batch.status, 'aguardando_revisao_humana');
+  assert.equal(staged.queuedSevereReviews.length, 2);
+  await assert.rejects(
+    () =>
+      pipeline.publish({
+        batchId: staged.batch.id,
+        publishedBy: 'teste-bloqueio',
+      }),
+    StagingGateError,
+  );
+
+  // Relatorio PDF inclui Parte A (A1) e Parte B (T1) com fonte e caixas de decisao
+  const pdfInput = buildSpecialAttentionPdfInput({
+    batchId: staged.batch.id,
+    targetVersion: staged.batch.targetVersion,
+    activeProductionVersion: '0.3.0-motor-ficticio',
+    documentsCollected: 3,
+    medicationsNormalized: 2,
+    rules: staged.safetyRuleCandidates,
+    reviews: staged.queuedSevereReviews,
+  });
+  const pdfBuffer = generateSpecialAttentionReviewPdf(pdfInput);
+  const pdfText = pdfBuffer.toString('latin1');
+  assert.ok(pdfText.startsWith('%PDF-1.4'));
+  assert.ok(pdfText.includes('PARTE A'));
+  assert.ok(pdfText.includes('A1'));
+  assert.ok(pdfText.includes('PARTE B'));
+  assert.ok(pdfText.includes('T1'));
+  assert.ok(pdfText.includes('[ ] Aprovar'));
+
+  // Relatorio com grupo vazio reporta explicitamente sem inventar itens
+  const emptyTeaPdf = generateSpecialAttentionReviewPdf({
+    ...pdfInput,
+    teaItems: [],
+  }).toString('latin1');
+  assert.ok(
+    emptyTeaPdf.includes(
+      'nenhuma regra valida encontrada para TEA nesta carga',
+    ),
+  );
 });

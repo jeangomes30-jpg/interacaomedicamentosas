@@ -154,9 +154,46 @@ export function generateConsultationPdf(input: ConsultationPdfInput): Buffer {
   });
   pushWrapped(
     lines,
-    `Total de pares avaliados: ${r.total_pares_avaliados} | Graves: ${r.graves} | Moderadas: ${r.moderadas} | Leves: ${r.leves} | Sem interacao conhecida: ${r.sem_interacao_conhecida} | Alertas de perfil: ${r.alertas_perfil}`,
+    `Total de pares avaliados: ${r.total_pares_avaliados} | Graves: ${r.graves} | Moderadas: ${r.moderadas} | Leves: ${r.leves} | Sem interacao conhecida: ${r.sem_interacao_conhecida} | Alertas de perfil: ${r.alertas_perfil} | Atencao especial: ${r.atencao_especial}`,
     { font: 'F1', size: 10, spaceAfter: 10 },
   );
+
+  // Secao separada: Atencao Especial (Alzheimer / TEA) — apenas quando houver regras registradas na base
+  if (input.avaliacao.atencao_especial.length > 0) {
+    pushWrapped(lines, 'ATENCAO ESPECIAL (ALZHEIMER / TEA)', {
+      font: 'F2',
+      size: 11,
+      spaceAfter: 6,
+    });
+    input.avaliacao.atencao_especial.forEach((item, index) => {
+      const sevLabel = item.gravidade.toUpperCase();
+      pushWrapped(
+        lines,
+        `${index + 1}. [${sevLabel}] ${item.medicamento.nome_canonico} - ${item.grupo_rotulo}`,
+        { font: 'F2', size: 10, spaceAfter: 2 },
+      );
+      pushWrapped(lines, `Resumo: ${item.resumo}`, {
+        font: 'F1',
+        size: 9.5,
+        spaceAfter: 2,
+      });
+      pushWrapped(lines, `Criterio: ${item.criterio}`, {
+        font: 'F1',
+        size: 9,
+        spaceAfter: 2,
+      });
+      pushWrapped(lines, `Nota informativa: ${item.nota_informativa}`, {
+        font: 'F1',
+        size: 9,
+        spaceAfter: 2,
+      });
+      pushWrapped(
+        lines,
+        `Fonte: ${item.source_name} | Versao da base: ${item.base_version}`,
+        { font: 'F1', size: 8.5, spaceAfter: 8 },
+      );
+    });
+  }
 
   // Detalhamento ordenado por gravidade
   pushWrapped(lines, 'RESULTADO DETALHADO (ORDENADO POR GRAVIDADE)', {

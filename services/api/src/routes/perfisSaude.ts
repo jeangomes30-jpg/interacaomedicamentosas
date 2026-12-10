@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { ApiEnv } from '../config/env.js';
 import { getPlanPolicy } from '../domain/plans.js';
+import { normalizeHealthConditions } from '../domain/specialConditions.js';
 import type {
   ApiRepository,
   EncryptedHealthProfileRecord,
@@ -40,6 +41,7 @@ export interface DecryptedHealthProfile {
   condicoes: string[];
   observacoes_saude: string;
   gestante_ou_lactante: 'nao' | 'gestante' | 'lactante' | 'nao_informado';
+  responsavel_cuidador: string | null;
   criptografia: string;
   criado_em: string;
   atualizado_em: string;
@@ -53,6 +55,13 @@ export function decryptProfile(
     ? cipher.decryptJson<number | null>(
         record.idadeEnc,
         fieldAad(record.userId, record.id, 'idade'),
+      )
+    : null;
+
+  const responsavelCuidador = record.responsavelCuidadorEnc
+    ? cipher.decryptString(
+        record.responsavelCuidadorEnc,
+        fieldAad(record.userId, record.id, 'responsavel_cuidador'),
       )
     : null;
 
@@ -76,6 +85,7 @@ export function decryptProfile(
       record.gestanteOuLactanteEnc,
       fieldAad(record.userId, record.id, 'gestante_ou_lactante'),
     ) as 'nao' | 'gestante' | 'lactante' | 'nao_informado',
+    responsavel_cuidador: responsavelCuidador,
     criptografia: record.encryptionVersion,
     criado_em: record.createdAt,
     atualizado_em: record.updatedAt,
@@ -92,6 +102,7 @@ function parseProfilePayload(body: Record<string, unknown>):
         condicoes: string[];
         observacoesSaude: string;
         gestanteOuLactante: string;
+        responsavelCuidador: string | null;
       };
     }
   | { ok: false; erro: string } {
@@ -158,15 +169,48 @@ function parseProfilePayload(body: Record<string, unknown>):
     };
   }
 
+  const rawResponsavel = body.responsavel_cuidador;
+  if (
+    rawResponsavel !== undefined &&
+    rawResponsavel !== null &&
+    typeof rawResponsavel !== 'string'
+  ) {
+    return {
+      ok: false,
+      erro: 'Campo responsavel_cuidador deve ser texto ou nulo.',
+    };
+  }
+  const responsavelCuidador =
+    typeof rawResponsavel === 'string' && rawResponsavel.trim()
+      ? rawResponsavel.trim()
+      : null;
+  if (responsavelCuidador && responsavelCuidador.length > 120) {
+    return {
+      ok: false,
+      erro: 'Campo responsavel_cuidador deve ter no maximo 120 caracteres.',
+    };
+  }
+
+  const normalizedCondicoes = normalizeHealthConditions(rawCondicoes);
+
+  // LGPD (art. 14): cadastro de perfil de menor de idade exige identificacao do responsavel legal
+  if (idade !== null && idade < 18 && (!responsavelCuidador || responsavelCuidador.length < 2)) {
+    return {
+      ok: false,
+      erro: 'Para perfis de menores de 18 anos, e obrigatorio informar o responsavel legal no campo Cuidador / responsavel (LGPD).',
+    };
+  }
+
   return {
     ok: true,
     data: {
       apelido,
       idade,
       alergias: rawAlergias.map((s) => s.trim()).filter(Boolean),
-      condicoes: rawCondicoes.map((s) => s.trim()).filter(Boolean),
+      condicoes: normalizedCondicoes,
       observacoesSaude,
       gestanteOuLactante,
+      responsavelCuidador,
     },
   };
 }
@@ -284,6 +328,12 @@ export async function registerHealthProfileRoutes(
         parsed.data.gestanteOuLactante,
         fieldAad(user.id, profileId, 'gestante_ou_lactante'),
       ),
+      responsavelCuidadorEnc: parsed.data.responsavelCuidador
+        ? deps.cipher.encryptString(
+            parsed.data.responsavelCuidador,
+            fieldAad(user.id, profileId, 'responsavel_cuidador'),
+          )
+        : null,
       encryptionVersion: ENCRYPTION_VERSION,
     });
 
@@ -354,6 +404,12 @@ export async function registerHealthProfileRoutes(
         parsed.data.gestanteOuLactante,
         fieldAad(user.id, id, 'gestante_ou_lactante'),
       ),
+      responsavelCuidadorEnc: parsed.data.responsavelCuidador
+        ? deps.cipher.encryptString(
+            parsed.data.responsavelCuidador,
+            fieldAad(user.id, id, 'responsavel_cuidador'),
+          )
+        : null,
       encryptionVersion: ENCRYPTION_VERSION,
     });
 

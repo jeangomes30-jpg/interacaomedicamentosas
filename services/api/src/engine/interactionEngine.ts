@@ -11,6 +11,13 @@
  */
 
 import {
+  CONDITION_CODE_ALZHEIMER,
+  CONDITION_CODE_TEA,
+  hasAlzheimerCondition,
+  hasTeaCondition,
+  SPECIAL_CONDITION_LABELS,
+} from '../domain/specialConditions.js';
+import {
   INFORMATIVE_DISCLAIMER,
   NO_KNOWN_INTERACTION_MESSAGE,
   SEVERITY_RANK,
@@ -20,6 +27,7 @@ import {
   type EngineResultItem,
   type EngineResultItemType,
   type EngineResultMedicationRef,
+  type SpecialAttentionItem,
   type StructuredDrugInteraction,
   type StructuredSafetyRule,
 } from './types.js';
@@ -355,6 +363,104 @@ function evaluateProfileRules(
   return items;
 }
 
+function matchesOptionalAgeRange(
+  age: number | null,
+  minAge: number | null,
+  maxAge: number | null,
+): boolean {
+  if (minAge === null && maxAge === null) return true;
+  if (age === null) return false;
+  if (minAge !== null && age < minAge) return false;
+  if (maxAge !== null && age > maxAge) return false;
+  return true;
+}
+
+/**
+ * Avalia regras ativas de atencao especial (Doenca de Alzheimer e TEA) registradas
+ * exclusivamente na base propria estruturada (Regra 1).
+ * Se nao houver regra cadastrada na base, retorna lista vazia — nunca inventa aviso.
+ */
+function evaluateSpecialAttentionRules(
+  input: EngineEvaluationInput,
+  medications: EngineMedication[],
+): SpecialAttentionItem[] {
+  const { profile, safetyRules } = input;
+  const hasAlzheimer = hasAlzheimerCondition(profile.condicoes);
+  const hasTea = hasTeaCondition(profile.condicoes);
+
+  if (!hasAlzheimer && !hasTea) {
+    return [];
+  }
+
+  const rulesByMed = new Map<number, StructuredSafetyRule[]>();
+  for (const rule of safetyRules) {
+    if (!rule.isActive) continue;
+    if (rule.ruleType !== 'alzheimer' && rule.ruleType !== 'tea') continue;
+    const list = rulesByMed.get(rule.medicationId) ?? [];
+    list.push(rule);
+    rulesByMed.set(rule.medicationId, list);
+  }
+
+  const items: SpecialAttentionItem[] = [];
+
+  for (const med of medications) {
+    const medRules = rulesByMed.get(med.id) ?? [];
+    const medRef = toMedicationRef(med);
+
+    for (const rule of medRules) {
+      if (rule.ruleType === 'alzheimer' && hasAlzheimer) {
+        if (!matchesOptionalAgeRange(profile.idade, rule.minAge, rule.maxAge)) {
+          continue;
+        }
+        items.push({
+          grupo: 'alzheimer',
+          grupo_rotulo: SPECIAL_CONDITION_LABELS[CONDITION_CODE_ALZHEIMER],
+          medicamento: medRef,
+          gravidade: rule.severity,
+          resumo: rule.summary,
+          nota_informativa: rule.informativeNote,
+          criterio: `Condicao de atencao especial: ${SPECIAL_CONDITION_LABELS[CONDITION_CODE_ALZHEIMER]}`,
+          source_name: rule.sourceName,
+          base_version: rule.baseVersion,
+          fonte: rule.sourceName,
+          versao_base: rule.baseVersion,
+        });
+      }
+
+      if (rule.ruleType === 'tea' && hasTea) {
+        if (!matchesOptionalAgeRange(profile.idade, rule.minAge, rule.maxAge)) {
+          continue;
+        }
+        const ageRangeNote =
+          rule.minAge !== null || rule.maxAge !== null
+            ? ` (faixa etaria da regra: ${rule.minAge ?? 0} a ${rule.maxAge ?? '130'} anos; idade do perfil: ${profile.idade} anos)`
+            : '';
+        items.push({
+          grupo: 'tea',
+          grupo_rotulo: SPECIAL_CONDITION_LABELS[CONDITION_CODE_TEA],
+          medicamento: medRef,
+          gravidade: rule.severity,
+          resumo: rule.summary,
+          nota_informativa: rule.informativeNote,
+          criterio: `Condicao de atencao especial: ${SPECIAL_CONDITION_LABELS[CONDITION_CODE_TEA]}${ageRangeNote}`,
+          source_name: rule.sourceName,
+          base_version: rule.baseVersion,
+          fonte: rule.sourceName,
+          versao_base: rule.baseVersion,
+        });
+      }
+    }
+  }
+
+  return items.sort((a, b) => {
+    const sevDiff = SEVERITY_RANK[a.gravidade] - SEVERITY_RANK[b.gravidade];
+    if (sevDiff !== 0) return sevDiff;
+    const groupDiff = a.grupo.localeCompare(b.grupo);
+    if (groupDiff !== 0) return groupDiff;
+    return a.medicamento.id - b.medicamento.id;
+  });
+}
+
 function sortResultItems(items: EngineResultItem[]): EngineResultItem[] {
   return [...items].sort((a, b) => {
     const severityDiff = SEVERITY_RANK[a.gravidade] - SEVERITY_RANK[b.gravidade];
@@ -379,6 +485,10 @@ export function evaluateInteractions(
     input.knowledgeBase,
   );
   const profileRuleItems = evaluateProfileRules(input, uniqueMedications);
+  const specialAttentionItems = evaluateSpecialAttentionRules(
+    input,
+    uniqueMedications,
+  );
 
   const sortedItems = sortResultItems([...pairItems, ...profileRuleItems]);
 
@@ -409,7 +519,9 @@ export function evaluateInteractions(
       leves,
       sem_interacao_conhecida: semInteracaoConhecida,
       alertas_perfil: profileRuleItems.length,
+      atencao_especial: specialAttentionItems.length,
     },
+    atencao_especial: specialAttentionItems,
     itens: sortedItems,
   };
 }

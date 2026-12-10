@@ -4,10 +4,11 @@ import type {
   ProductionInteraction,
   StagingBatchRecord,
   StagingCandidatePairRecord,
+  StagingSafetyRuleRecord,
 } from './types.js';
 
 const PRESCRIPTIVE_FORBIDDEN_REGEX =
-  /\b(pare de tomar|interrompa o uso|interrompa o medicamento|suspenda imediatamente|troque o remedio|ajuste a dose por conta propria)\b/i;
+  /\b(pare de tomar|interrompa o uso|interrompa o medicamento|suspenda imediatamente|suspenda o medicamento|troque o remedio|troque o medicamento|ajuste a dose por conta propria|inicie o uso|recomenda-se iniciar)\b/i;
 
 function pairKey(a: number, b: number): string {
   return `${Math.min(a, b)}:${Math.max(a, b)}`;
@@ -136,4 +137,94 @@ export async function validateCandidatePairs(options: {
   );
 
   return { batch, candidates, removedProductionInteractions };
+}
+
+/**
+ * Passo 5 (extensao Prompt 18): Validacao automatica das regras candidatas de
+ * atencao especial (Alzheimer e TEA).
+ * Rejeita automaticamente qualquer candidata sem fonte oficial, sem referencia de documento,
+ * sem trecho oficial, sem medicamento normalizado, de fonte CC BY-NC ou com linguagem prescritiva.
+ */
+export async function validateSpecialAttentionRules(options: {
+  repo: ImporterRepository;
+  batchId: string;
+}): Promise<{
+  batch: StagingBatchRecord;
+  safetyRuleCandidates: StagingSafetyRuleRecord[];
+}> {
+  const rules = await options.repo.listSafetyRuleCandidates(options.batchId);
+
+  for (const rule of rules) {
+    const errors: string[] = [];
+
+    if (
+      !rule.commercialUseAllowed ||
+      !isCommercialPublicationAllowed(rule.sourceKey)
+    ) {
+      rule.validationStatus = 'rejeitado_licenca_nao_comercial';
+      rule.validationErrors = [
+        `Fonte ${rule.sourceKey} possui licenca ${rule.sourceLicense} (uso exclusivo de pesquisa; proibido uso comercial/publicacao).`,
+      ];
+      rule.requiresHumanReview = false;
+      continue;
+    }
+
+    if (!rule.sourceName.trim() || !rule.documentReference.trim()) {
+      errors.push('Fonte oficial e referencia do documento sao obrigatorias.');
+    }
+
+    if (!rule.evidenceExcerpt.trim()) {
+      errors.push('Trecho oficial da bula e obrigatorio.');
+    }
+
+    if (
+      rule.medicationId === null ||
+      (!rule.medicationRxcui && !rule.medicationAnvisa)
+    ) {
+      errors.push(
+        'Medicamento nao normalizado no catalogo proprio (RxCUI/ANVISA ausentes).',
+      );
+    }
+
+    if (!rule.summary.trim() || !rule.informativeNote.trim()) {
+      errors.push('Resumo e nota informativa sao obrigatorios.');
+    }
+
+    if (
+      PRESCRIPTIVE_FORBIDDEN_REGEX.test(rule.summary) ||
+      PRESCRIPTIVE_FORBIDDEN_REGEX.test(rule.informativeNote)
+    ) {
+      errors.push(
+        'Regra 2: linguagem prescritiva detectada; mensagens devem ser estritamente informativas.',
+      );
+    }
+
+    if (errors.length > 0) {
+      rule.validationStatus = 'invalido';
+      rule.validationErrors = errors;
+      rule.requiresHumanReview = false;
+    } else {
+      rule.validationStatus = 'valido';
+      rule.validationErrors = [];
+      // Prompt 18 / Regra 5: TODA regra de Alzheimer ou TEA exige revisao humana obrigatoria
+      rule.requiresHumanReview = true;
+    }
+  }
+
+  await options.repo.updateSafetyRuleCandidates(rules);
+
+  const batch = await options.repo.updateStagingBatchStatus(
+    options.batchId,
+    'validado',
+    {
+      regras_atencao_especial_validas: rules.filter(
+        (r) => r.validationStatus === 'valido',
+      ).length,
+      regras_atencao_especial_rejeitadas: rules.filter(
+        (r) => r.validationStatus !== 'valido',
+      ).length,
+    },
+  );
+
+  return { batch, safetyRuleCandidates: rules };
 }

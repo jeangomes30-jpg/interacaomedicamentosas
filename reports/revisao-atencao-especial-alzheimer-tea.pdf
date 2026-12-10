@@ -1,0 +1,585 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R] /Count 10 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5248 >>
+stream
+BT /F2 14 Tf 44 795.0 Td (InteracaoMed - Folha de Revisao Clinica: Atencao Especial \(Alzheimer) Tj ET
+BT /F2 14 Tf 44 775.6 Td (e TEA\)) Tj ET
+BT /F2 9.2 Tf 44 752.0 Td (Lote em staging: ef4d234c-fde1-4ca5-a5f9-dd05c3b2d31a | Versao alvo:) Tj ET
+BT /F2 9.2 Tf 44 737.4 Td (1.1.0-atencao-especial-alzheimer-tea | Status: AGUARDANDO REVISAO HUMANA) Tj ET
+BT /F1 8.8 Tf 44 721.6 Td (Versao publicada atualmente em producao \(inalterada\): 0.3.0-motor-ficticio | Gerado em \(UTC\):) Tj ET
+BT /F1 8.8 Tf 44 707.4 Td (2026-12-10T17:55:21.138Z) Tj ET
+BT /F1 8.8 Tf 44 692.0 Td (Fontes oficiais utilizadas: openFDA Drug Labeling, DailyMed SPL \(LOINC 34066-1 / 43685-7 /) Tj ET
+BT /F1 8.8 Tf 44 677.8 Td (34082-8 / 34081-0\), RxNorm \(rxcui\) e ANVISA Dados Abertos.) Tj ET
+BT /F1 8.8 Tf 44 662.4 Td (Resumo da carga: 28 documentos oficiais coletados | 14 medicamentos normalizados | Parte A) Tj ET
+BT /F1 8.8 Tf 44 648.2 Td (\(Alzheimer\): 11 itens | Parte B \(TEA\): 13 itens | Rejeitadas na validacao automatica: 0) Tj ET
+BT /F2 10 Tf 44 627.8 Td (GOVERNANCA OBRIGATORIA \(REGRAS.md\)) Tj ET
+BT /F1 8.5 Tf 44 612.2 Td (Regra 1: somente texto oficial estruturado \(nenhuma regra inventada\). Regra 2: linguagem) Tj ET
+BT /F1 8.5 Tf 44 598.3 Td (estritamente informativa e de alerta \(nunca diagnostica, prescreve ou manda parar/trocar/ajustar) Tj ET
+BT /F1 8.5 Tf 44 584.4 Td (medicamento\). Regra 5: nenhum item abaixo vai para producao sem decisao humana assinada.) Tj ET
+BT /F2 11.5 Tf 44 562.3 Td (PARTE A - DOENCA DE ALZHEIMER / DEMENCIA EM IDOSOS \(11 itens\)) Tj ET
+BT /F2 10 Tf 44 541.2 Td (A1 \(Review #32\) - Aripiprazol | Gravidade proposta: [GRAVE]) Tj ET
+BT /F1 8.5 Tf 44 525.6 Td (Identificadores oficiais: RxCUI=89013 | Registro ANVISA=105730017 | Versao) Tj ET
+BT /F1 8.5 Tf 44 511.7 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 497.6 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 483.2 Td (\(openFDA Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 468.8 Td (para Aripiprazol.) Tj ET
+BT /F1 8.5 Tf 44 454.2 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 440.3 Td (id=b3046f28-ea00-4035-9a18-02f3d37e43b5 \(set_id=02a4af27-c83c-4166-950c-7a1cb12d198d,) Tj ET
+BT /F1 8.5 Tf 44 426.4 Td (effective_time=20260305\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 412.3 Td (Trecho oficial da bula: "WARNINGS: INCREASED MORTALITY IN ELDERLY PATIENTS WITH) Tj ET
+BT /F1 8.8 Tf 44 398.1 Td (DEMENTIA-RELATED PSYCHOSIS AND SUICIDAL THOUGHTS AND BEHAVIOURS WITH ANTIDEPRESSANT DRUGS) Tj ET
+BT /F1 8.8 Tf 44 383.9 Td (Elderly patients with dementia-related psychosis treated with antipsychotic drugs are at an) Tj ET
+BT /F1 8.8 Tf 44 369.7 Td (increased risk of death.") Tj ET
+BT /F1 8.5 Tf 44 355.3 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 341.4 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 327.5 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 312.4 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 298.5 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 277.4 Td (A2 \(Review #35\) - Haloperidol | Gravidade proposta: [GRAVE]) Tj ET
+BT /F1 8.5 Tf 44 261.8 Td (Identificadores oficiais: RxCUI=5093 | Registro ANVISA=102980020 | Versao) Tj ET
+BT /F1 8.5 Tf 44 247.9 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 233.8 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 219.4 Td (\(openFDA Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 205.0 Td (para Haloperidol.) Tj ET
+BT /F1 8.5 Tf 44 190.4 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 176.5 Td (id=7b545974-2d39-4106-8975-76c124a6c5ee \(set_id=00bb61c8-db35-4c04-9ef7-47d447d2496b,) Tj ET
+BT /F1 8.5 Tf 44 162.6 Td (effective_time=20241115\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 148.5 Td (Trecho oficial da bula: "BOXED WARNING WARNING Increased Mortality in Elderly Patients with) Tj ET
+BT /F1 8.8 Tf 44 134.3 Td (Dementia-Related Psychosis Elderly patients with dementia-related psychosis treated with) Tj ET
+BT /F1 8.8 Tf 44 120.1 Td (antipsychotic drugs are at an increased risk of death.") Tj ET
+BT /F1 8.5 Tf 44 105.7 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 91.8 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 77.9 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 1 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 5499 >>
+stream
+BT /F2 8.5 Tf 44 795.0 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 781.1 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 760.0 Td (A3 \(Review #37\) - Quetiapina | Gravidade proposta: [GRAVE]) Tj ET
+BT /F1 8.5 Tf 44 744.4 Td (Identificadores oficiais: RxCUI=51272 | Registro ANVISA=103700596 | Versao) Tj ET
+BT /F1 8.5 Tf 44 730.5 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 716.4 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 702.0 Td (\(openFDA Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 687.6 Td (para Quetiapina.) Tj ET
+BT /F1 8.5 Tf 44 673.0 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 659.1 Td (id=5eea2f6d-6341-cc9e-e063-6294a90a322b \(set_id=01261008-5f42-4844-8a65-d4545a67a309,) Tj ET
+BT /F1 8.5 Tf 44 645.2 Td (effective_time=20261028\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 631.1 Td (Trecho oficial da bula: "WARNING: INCREASED MORTALITY IN ELDERLY PATIENTS WITH) Tj ET
+BT /F1 8.8 Tf 44 616.9 Td (DEMENTIA-RELATED PSYCHOSIS; and SUICIDAL THOUGHTS AND BEHAVIORS Increased Mortality in Elderly) Tj ET
+BT /F1 8.8 Tf 44 602.7 Td (Patients with Dementia-Related Psychosis Elderly patients with dementia-related psychosis) Tj ET
+BT /F1 8.8 Tf 44 588.5 Td (treated with antipsychotic drugs are at an increased risk of death [ see Warnings and) Tj ET
+BT /F1 8.8 Tf 44 574.3 Td (Precautions \(5.1\) ].") Tj ET
+BT /F1 8.5 Tf 44 559.9 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 546.0 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 532.1 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 517.0 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 503.1 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 482.0 Td (A4 \(Review #38\) - Risperidona | Gravidade proposta: [GRAVE]) Tj ET
+BT /F1 8.5 Tf 44 466.4 Td (Identificadores oficiais: RxCUI=35636 | Registro ANVISA=103920197 | Versao) Tj ET
+BT /F1 8.5 Tf 44 452.5 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 438.4 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 424.0 Td (\(openFDA Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 409.6 Td (para Risperidona.) Tj ET
+BT /F1 8.5 Tf 44 395.0 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 381.1 Td (id=551501ac-3180-b88f-e063-6294a90ab592 \(set_id=03d3b52d-3a7d-4595-84c9-332da6ca9171,) Tj ET
+BT /F1 8.5 Tf 44 367.2 Td (effective_time=20260625\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 353.1 Td (Trecho oficial da bula: "[see Warnings and Precautions \(5.1\) ] WARNING: INCREASED MORTALITY IN) Tj ET
+BT /F1 8.8 Tf 44 338.9 Td (ELDERLY PATIENTS WITH DEMENTIA-RELATED PSYCHOSIS See full prescribing information for complete) Tj ET
+BT /F1 8.8 Tf 44 324.7 Td (boxed warning Elderly patients with dementia-related psychosis treated with antipsychotic) Tj ET
+BT /F1 8.8 Tf 44 310.5 Td (drugs are at an increased risk of death.") Tj ET
+BT /F1 8.5 Tf 44 296.1 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 282.2 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 268.3 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 253.2 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 239.3 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 218.2 Td (A5 \(Review #30\) - Acido Valproico | Gravidade proposta: [MODERADA]) Tj ET
+BT /F1 8.5 Tf 44 202.6 Td (Identificadores oficiais: RxCUI=11118 | Registro ANVISA=125680319 | Versao) Tj ET
+BT /F1 8.5 Tf 44 188.7 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 174.6 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 160.2 Td (\(openFDA Drug Labeling, Warnings and Precautions \(LOINC 43685-7\)\) registra aviso de) Tj ET
+BT /F1 9 Tf 44 145.8 Td (seguran\347a relevante para Acido Valproico.) Tj ET
+BT /F1 8.5 Tf 44 131.2 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 117.3 Td (id=1286acbf-3497-5aed-e063-6294a90af8be \(set_id=1286ab49-fa34-488e-e063-6394a90ad582,) Tj ET
+BT /F1 8.5 Tf 44 103.4 Td (effective_time=20240527\) | Se\347\343o: Warnings and Precautions \(LOINC 43685-7\)) Tj ET
+BT /F1 8.8 Tf 44 89.3 Td (Trecho oficial da bula: "5.14 Somnolence in the Elderly In a double-blind, multicenter trial) Tj ET
+BT /F1 8.8 Tf 44 75.1 Td (of valproate in elderly patients with dementia \(mean age = 83 years\), doses were increased by) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 2 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 5412 >>
+stream
+BT /F1 8.8 Tf 44 795.0 Td (125 mg/day to a target dose of 20 mg/kg/day.") Tj ET
+BT /F1 8.5 Tf 44 780.6 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 766.7 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 752.8 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 737.7 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 723.8 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 702.7 Td (A6 \(Review #31\) - Amitriptilina | Gravidade proposta: [MODERADA]) Tj ET
+BT /F1 8.5 Tf 44 687.1 Td (Identificadores oficiais: RxCUI=704 | Registro ANVISA=183260133 | Versao) Tj ET
+BT /F1 8.5 Tf 44 673.2 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 659.1 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 644.7 Td (\(openFDA Drug Labeling, Geriatric Use \(LOINC 34082-8\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 630.3 Td (para Amitriptilina.) Tj ET
+BT /F1 8.5 Tf 44 615.7 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 601.8 Td (id=d8bc1bbb-9f8c-439b-b3b8-000fa58fdcf3 \(set_id=0067b698-ee1d-4524-b1cc-af1028d13736,) Tj ET
+BT /F1 8.5 Tf 44 587.9 Td (effective_time=20240612\) | Se\347\343o: Geriatric Use \(LOINC 34082-8\)) Tj ET
+BT /F1 8.8 Tf 44 573.8 Td (Trecho oficial da bula: "Geriatric patients are particularly sensitive to the anticholinergic) Tj ET
+BT /F1 8.8 Tf 44 559.6 Td (side effects of tricyclic antidepressants including amitriptyline hydrochloride.") Tj ET
+BT /F1 8.5 Tf 44 545.2 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 531.3 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 517.4 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 502.3 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 488.4 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 467.3 Td (A7 \(Review #34\) - Donepezila | Gravidade proposta: [MODERADA]) Tj ET
+BT /F1 8.5 Tf 44 451.7 Td (Identificadores oficiais: RxCUI=135447 | Registro ANVISA=112090137 | Versao) Tj ET
+BT /F1 8.5 Tf 44 437.8 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 423.7 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 409.3 Td (\(openFDA Drug Labeling, Warnings and Precautions \(LOINC 43685-7\)\) registra aviso de) Tj ET
+BT /F1 9 Tf 44 394.9 Td (seguran\347a relevante para Donepezila.) Tj ET
+BT /F1 8.5 Tf 44 380.3 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 366.4 Td (id=f8867ea9-a608-4b0f-9052-fa5c44d7e7c2 \(set_id=03e26183-3e07-45e8-a414-a8bad32483e2,) Tj ET
+BT /F1 8.5 Tf 44 352.5 Td (effective_time=20241129\) | Se\347\343o: Warnings and Precautions \(LOINC 43685-7\)) Tj ET
+BT /F1 8.8 Tf 44 338.4 Td (Trecho oficial da bula: "However, seizure activity also may be a manifestation of Alzheimer's) Tj ET
+BT /F1 8.8 Tf 44 324.2 Td (disease.") Tj ET
+BT /F1 8.5 Tf 44 309.8 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 295.9 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 282.0 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 266.9 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 253.0 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 231.9 Td (A8 \(Review #36\) - Memantina | Gravidade proposta: [MODERADA]) Tj ET
+BT /F1 8.5 Tf 44 216.3 Td (Identificadores oficiais: RxCUI=6719 | Registro ANVISA=104750050 | Versao) Tj ET
+BT /F1 8.5 Tf 44 202.4 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 188.3 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 173.9 Td (\(openFDA Drug Labeling, Geriatric Use \(LOINC 34082-8\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 159.5 Td (para Memantina.) Tj ET
+BT /F1 8.5 Tf 44 144.9 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 131.0 Td (id=c1bd01fa-4fa1-4867-b167-ab79d851f30f \(set_id=007d4cb9-3fa9-40f3-b5ca-4083eccd6038,) Tj ET
+BT /F1 8.5 Tf 44 117.1 Td (effective_time=20260901\) | Se\347\343o: Geriatric Use \(LOINC 34082-8\)) Tj ET
+BT /F1 8.8 Tf 44 103.0 Td (Trecho oficial da bula: "8.5 Geriatric Use The majority of people with Alzheimer's disease are) Tj ET
+BT /F1 8.8 Tf 44 88.8 Td (65 years of age and older.") Tj ET
+BT /F1 8.5 Tf 44 74.4 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 3 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 5423 >>
+stream
+BT /F1 8.5 Tf 44 795.0 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 781.1 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 766.0 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 752.1 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 731.0 Td (A9 \(Review #39\) - Rivastigmina | Gravidade proposta: [MODERADA]) Tj ET
+BT /F1 8.5 Tf 44 715.4 Td (Identificadores oficiais: RxCUI=183379 | Registro ANVISA=105730771 | Versao) Tj ET
+BT /F1 8.5 Tf 44 701.5 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 687.4 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 673.0 Td (\(openFDA Drug Labeling, Warnings and Precautions \(LOINC 43685-7\)\) registra aviso de) Tj ET
+BT /F1 9 Tf 44 658.6 Td (seguran\347a relevante para Rivastigmina.) Tj ET
+BT /F1 8.5 Tf 44 644.0 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 630.1 Td (id=0044f1d7-613c-4611-8481-13032c8cb390 \(set_id=0044f1d7-613c-4611-8481-13032c8cb390,) Tj ET
+BT /F1 8.5 Tf 44 616.2 Td (effective_time=20220321\) | Se\347\343o: Warnings and Precautions \(LOINC 43685-7\)) Tj ET
+BT /F1 8.8 Tf 44 602.1 Td (Trecho oficial da bula: "However, seizure activity also may be a manifestation of Alzheimer's) Tj ET
+BT /F1 8.8 Tf 44 587.9 Td (disease.") Tj ET
+BT /F1 8.5 Tf 44 573.5 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 559.6 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 545.7 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 530.6 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 516.7 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 495.6 Td (A10 \(Review #40\) - Zolpidem | Gravidade proposta: [MODERADA]) Tj ET
+BT /F1 8.5 Tf 44 480.0 Td (Identificadores oficiais: RxCUI=39993 | Registro ANVISA=103720291 | Versao) Tj ET
+BT /F1 8.5 Tf 44 466.1 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 452.0 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 437.6 Td (\(openFDA Drug Labeling, Geriatric Use \(LOINC 34082-8\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 423.2 Td (para Zolpidem.) Tj ET
+BT /F1 8.5 Tf 44 408.6 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 394.7 Td (id=69a3d187-578f-4e49-b8b3-109219a7bdf6 \(set_id=021153ce-fe27-4ed1-8d88-b4157b0ed734,) Tj ET
+BT /F1 8.5 Tf 44 380.8 Td (effective_time=20231116\) | Se\347\343o: Geriatric Use \(LOINC 34082-8\)) Tj ET
+BT /F1 8.8 Tf 44 366.7 Td (Trecho oficial da bula: "The dose of Zolpidem Tartrate Tablets in elderly patients is 5 mg to) Tj ET
+BT /F1 8.8 Tf 44 352.5 Td (minimize adverse effects related to impaired motor and/or cognitive performance and unusual) Tj ET
+BT /F1 8.8 Tf 44 338.3 Td (sensitivity to sedative/hypnotic drugs [see Warnings and Precautions \( 5.2 \)].") Tj ET
+BT /F1 8.5 Tf 44 323.9 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 310.0 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 296.1 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 281.0 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 267.1 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 246.0 Td (A11 \(Review #33\) - Diazepam | Gravidade proposta: [LEVE]) Tj ET
+BT /F1 8.5 Tf 44 230.4 Td (Identificadores oficiais: RxCUI=3322 | Registro ANVISA=101860019 | Versao) Tj ET
+BT /F1 8.5 Tf 44 216.5 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 202.4 Td (Regra / Risco: Aten\347\343o especial \(Doen\347a de Alzheimer / dem\352ncia em idosos\): bula oficial) Tj ET
+BT /F1 9 Tf 44 188.0 Td (\(openFDA Drug Labeling, Geriatric Use \(LOINC 34082-8\)\) registra aviso de seguran\347a relevante) Tj ET
+BT /F1 9 Tf 44 173.6 Td (para Diazepam.) Tj ET
+BT /F1 8.5 Tf 44 159.0 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 145.1 Td (id=842dfa9a-8c93-4c77-8f6b-95dd175df191 \(set_id=01f04ee4-fff9-499a-8213-984e16368084,) Tj ET
+BT /F1 8.5 Tf 44 131.2 Td (effective_time=20251027\) | Se\347\343o: Geriatric Use \(LOINC 34082-8\)) Tj ET
+BT /F1 8.8 Tf 44 117.1 Td (Trecho oficial da bula: "Geriatric Use In elderly patients, it is recommended that the dosage) Tj ET
+BT /F1 8.8 Tf 44 102.9 Td (be limited to the smallest effective amount to preclude the development of ataxia or) Tj ET
+BT /F1 8.8 Tf 44 88.7 Td (oversedation \(2 mg to 2.5 mg once or twice daily, initially to be increased gradually as) Tj ET
+BT /F1 8.8 Tf 44 74.5 Td (needed and tolerated\).") Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 4 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 5227 >>
+stream
+BT /F1 8.5 Tf 44 795.0 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 781.1 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 767.2 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 752.1 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 738.2 Td (__________________________________) Tj ET
+BT /F2 11.5 Tf 44 717.1 Td (PARTE B - TEA \(TRANSTORNO DO ESPECTRO AUTISTA\) / USO PEDIATRICO EM CRIANCAS \(13) Tj ET
+BT /F2 11.5 Tf 44 700.2 Td (itens\)) Tj ET
+BT /F2 10 Tf 44 679.1 Td (T1 \(Review #41\) - Acido Valproico | Gravidade proposta: [GRAVE] | Faixa etaria da) Tj ET
+BT /F2 10 Tf 44 663.7 Td (bula: 0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 648.1 Td (Identificadores oficiais: RxCUI=11118 | Registro ANVISA=125680319 | Versao) Tj ET
+BT /F1 8.5 Tf 44 634.2 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 620.1 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 605.7 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 591.3 Td (Acido Valproico.) Tj ET
+BT /F1 8.5 Tf 44 576.7 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 562.8 Td (id=1286acbf-3497-5aed-e063-6294a90af8be \(set_id=1286ab49-fa34-488e-e063-6394a90ad582,) Tj ET
+BT /F1 8.5 Tf 44 548.9 Td (effective_time=20240527\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 534.8 Td (Trecho oficial da bula: "8.4 Pediatric Use Experience has indicated that pediatric patients) Tj ET
+BT /F1 8.8 Tf 44 520.6 Td (under the age of two years are at a considerably increased risk of developing fatal) Tj ET
+BT /F1 8.8 Tf 44 506.4 Td (hepatotoxicity, especially those with the aforementioned conditions [see Boxed Warning] .") Tj ET
+BT /F1 8.5 Tf 44 492.0 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 478.1 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 464.2 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 449.1 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 435.2 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 414.1 Td (T2 \(Review #42\) - Amitriptilina | Gravidade proposta: [GRAVE] | Faixa etaria da) Tj ET
+BT /F2 10 Tf 44 398.7 Td (bula: 0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 383.1 Td (Identificadores oficiais: RxCUI=704 | Registro ANVISA=183260133 | Versao) Tj ET
+BT /F1 8.5 Tf 44 369.2 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 355.1 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 340.7 Td (Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 326.3 Td (Amitriptilina.) Tj ET
+BT /F1 8.5 Tf 44 311.7 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 297.8 Td (id=d8bc1bbb-9f8c-439b-b3b8-000fa58fdcf3 \(set_id=0067b698-ee1d-4524-b1cc-af1028d13736,) Tj ET
+BT /F1 8.5 Tf 44 283.9 Td (effective_time=20240612\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 269.8 Td (Trecho oficial da bula: "Suicidality and Antidepressant Drugs: Antidepressants increased the) Tj ET
+BT /F1 8.8 Tf 44 255.6 Td (risk compared to placebo of suicidal thinking and behavior \(suicidality\) in children,) Tj ET
+BT /F1 8.8 Tf 44 241.4 Td (adolescents, and young adults in short-term studies of major depressive disorder \(MDD\) and) Tj ET
+BT /F1 8.8 Tf 44 227.2 Td (other psychiatric disorders.") Tj ET
+BT /F1 8.5 Tf 44 212.8 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 198.9 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 185.0 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 169.9 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 156.0 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 134.9 Td (T3 \(Review #43\) - Aripiprazol | Gravidade proposta: [GRAVE] | Faixa etaria da bula:) Tj ET
+BT /F2 10 Tf 44 119.5 Td (0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 103.9 Td (Identificadores oficiais: RxCUI=89013 | Registro ANVISA=105730017 | Versao) Tj ET
+BT /F1 8.5 Tf 44 90.0 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 75.9 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 5 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 5449 >>
+stream
+BT /F1 9 Tf 44 795.0 Td (Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 780.6 Td (Aripiprazol.) Tj ET
+BT /F1 8.5 Tf 44 766.0 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 752.1 Td (id=b3046f28-ea00-4035-9a18-02f3d37e43b5 \(set_id=02a4af27-c83c-4166-950c-7a1cb12d198d,) Tj ET
+BT /F1 8.5 Tf 44 738.2 Td (effective_time=20260305\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 724.1 Td (Trecho oficial da bula: "Antidepressants increased the risk of suicidal thoughts and behavior) Tj ET
+BT /F1 8.8 Tf 44 709.9 Td (in children, adolescents, and young adults in short-term studies.") Tj ET
+BT /F1 8.5 Tf 44 695.5 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 681.6 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 667.7 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 652.6 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 638.7 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 617.6 Td (T4 \(Review #44\) - Atomoxetina | Gravidade proposta: [GRAVE] | Faixa etaria da bula:) Tj ET
+BT /F2 10 Tf 44 602.2 Td (0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 586.6 Td (Identificadores oficiais: RxCUI=38400 | Registro ANVISA=101180676 | Versao) Tj ET
+BT /F1 8.5 Tf 44 572.7 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 558.6 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 544.2 Td (Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 529.8 Td (Atomoxetina.) Tj ET
+BT /F1 8.5 Tf 44 515.2 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 501.3 Td (id=a726ffd7-e7bd-4005-8b8a-b4d9bb58b67f \(set_id=0782204e-56a3-4439-9fb8-194da9487049,) Tj ET
+BT /F1 8.5 Tf 44 487.4 Td (effective_time=20231101\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 473.3 Td (Trecho oficial da bula: "WARNING: SUICIDAL IDEATION IN CHILDREN AND ADOLESCENTS Atomoxetine) Tj ET
+BT /F1 8.8 Tf 44 459.1 Td (increased the risk of suicidal ideation in short-term studies in children or adolescents with) Tj ET
+BT /F1 8.8 Tf 44 444.9 Td (Attention-Deficit/Hyperactivity Disorder \(ADHD\).") Tj ET
+BT /F1 8.5 Tf 44 430.5 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 416.6 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 402.7 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 387.6 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 373.7 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 352.6 Td (T5 \(Review #50\) - Quetiapina | Gravidade proposta: [GRAVE] | Faixa etaria da bula: 0) Tj ET
+BT /F2 10 Tf 44 337.2 Td (a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 321.6 Td (Identificadores oficiais: RxCUI=51272 | Registro ANVISA=103700596 | Versao) Tj ET
+BT /F1 8.5 Tf 44 307.7 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 293.6 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 279.2 Td (Drug Labeling, Boxed Warning \(LOINC 34066-1\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 264.8 Td (Quetiapina.) Tj ET
+BT /F1 8.5 Tf 44 250.2 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 236.3 Td (id=5eea2f6d-6341-cc9e-e063-6294a90a322b \(set_id=01261008-5f42-4844-8a65-d4545a67a309,) Tj ET
+BT /F1 8.5 Tf 44 222.4 Td (effective_time=20261028\) | Se\347\343o: Boxed Warning \(LOINC 34066-1\)) Tj ET
+BT /F1 8.8 Tf 44 208.3 Td (Trecho oficial da bula: "Quetiapine tablets is not approved for elderly patients with) Tj ET
+BT /F1 8.8 Tf 44 194.1 Td (dementia-related psychosis \( 5.1 \) Suicidal Thoughts and Behaviors Increased risk of suicidal) Tj ET
+BT /F1 8.8 Tf 44 179.9 Td (thoughts and behavior in children, adolescents and young adults taking antidepressants \( 5.2 \)) Tj ET
+BT /F1 8.8 Tf 44 165.7 Td (Monitor for worsening and emergence of suicidal thoughts and behaviors \( 5.2 \)") Tj ET
+BT /F1 8.5 Tf 44 151.3 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 137.4 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 123.5 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 108.4 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 94.5 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 73.4 Td (T6 \(Review #45\) - Clonidina | Gravidade proposta: [MODERADA] | Faixa etaria da bula:) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 6 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 5311 >>
+stream
+BT /F2 10 Tf 44 795.0 Td (0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 779.4 Td (Identificadores oficiais: RxCUI=2599 | Registro ANVISA=103110174 | Versao) Tj ET
+BT /F1 8.5 Tf 44 765.5 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 751.4 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 737.0 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 722.6 Td (Clonidina.) Tj ET
+BT /F1 8.5 Tf 44 708.0 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 694.1 Td (id=5af86781-9ae4-f05c-e063-6294a90a28b0 \(set_id=00c6d67a-bb11-4884-9eeb-4e1b8701a08b,) Tj ET
+BT /F1 8.5 Tf 44 680.2 Td (effective_time=20260908\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 666.1 Td (Trecho oficial da bula: "Pediatric Use Safety and effectiveness in pediatric patients have not) Tj ET
+BT /F1 8.8 Tf 44 651.9 Td (been established in adequate and well-controlled trials \(see WARNINGS, Withdrawal \).") Tj ET
+BT /F1 8.5 Tf 44 637.5 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 623.6 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 609.7 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 594.6 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 580.7 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 559.6 Td (T7 \(Review #46\) - Diazepam | Gravidade proposta: [MODERADA] | Faixa etaria da bula:) Tj ET
+BT /F2 10 Tf 44 544.2 Td (0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 528.6 Td (Identificadores oficiais: RxCUI=3322 | Registro ANVISA=101860019 | Versao) Tj ET
+BT /F1 8.5 Tf 44 514.7 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 500.6 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 486.2 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 471.8 Td (Diazepam.) Tj ET
+BT /F1 8.5 Tf 44 457.2 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 443.3 Td (id=842dfa9a-8c93-4c77-8f6b-95dd175df191 \(set_id=01f04ee4-fff9-499a-8213-984e16368084,) Tj ET
+BT /F1 8.5 Tf 44 429.4 Td (effective_time=20251027\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 415.3 Td (Trecho oficial da bula: "Pediatric Use Safety and effectiveness in pediatric patients below) Tj ET
+BT /F1 8.8 Tf 44 401.1 Td (the age of 6 months have not been established.") Tj ET
+BT /F1 8.5 Tf 44 386.7 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 372.8 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 358.9 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 343.8 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 329.9 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 308.8 Td (T8 \(Review #47\) - Donepezila | Gravidade proposta: [MODERADA] | Faixa etaria da) Tj ET
+BT /F2 10 Tf 44 293.4 Td (bula: 6 a 12 anos) Tj ET
+BT /F1 8.5 Tf 44 277.8 Td (Identificadores oficiais: RxCUI=135447 | Registro ANVISA=112090137 | Versao) Tj ET
+BT /F1 8.5 Tf 44 263.9 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 249.8 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(DailyMed) Tj ET
+BT /F1 9 Tf 44 235.4 Td (SPL \(NLM\), Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 221.0 Td (Donepezila.) Tj ET
+BT /F1 8.5 Tf 44 206.4 Td (Fonte oficial e referencia: DailyMed SPL \(NLM\) | DailyMed SPL) Tj ET
+BT /F1 8.5 Tf 44 192.5 Td (setid=90fedc32-19e5-480c-afc6-f35a5cf4b9aa \(publicado=Dec 03, 2026, versao=24\) | Se\347\343o:) Tj ET
+BT /F1 8.5 Tf 44 178.6 Td (Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 164.5 Td (Trecho oficial da bula: "Memantine failed to demonstrate efficacy in two 12-week controlled) Tj ET
+BT /F1 8.8 Tf 44 150.3 Td (clinical studies of 578 pediatric patients aged 6-12 years with autism spectrum disorders) Tj ET
+BT /F1 8.8 Tf 44 136.1 Td (\(ASD\), including autism, Asperger's disorder and Pervasive Development Disorder - Not) Tj ET
+BT /F1 8.8 Tf 44 121.9 Td (Otherwise Specified \(PDD-NOS\).") Tj ET
+BT /F1 8.5 Tf 44 107.5 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 93.6 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 79.7 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 7 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 20 0 R >>
+endobj
+20 0 obj
+<< /Length 5167 >>
+stream
+BT /F2 8.5 Tf 44 795.0 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 781.1 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 760.0 Td (T9 \(Review #48\) - Memantina | Gravidade proposta: [MODERADA] | Faixa etaria da bula:) Tj ET
+BT /F2 10 Tf 44 744.6 Td (6 a 12 anos) Tj ET
+BT /F1 8.5 Tf 44 729.0 Td (Identificadores oficiais: RxCUI=6719 | Registro ANVISA=104750050 | Versao) Tj ET
+BT /F1 8.5 Tf 44 715.1 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 701.0 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 686.6 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 672.2 Td (Memantina.) Tj ET
+BT /F1 8.5 Tf 44 657.6 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 643.7 Td (id=c1bd01fa-4fa1-4867-b167-ab79d851f30f \(set_id=007d4cb9-3fa9-40f3-b5ca-4083eccd6038,) Tj ET
+BT /F1 8.5 Tf 44 629.8 Td (effective_time=20260901\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 615.7 Td (Trecho oficial da bula: "Memantine failed to demonstrate efficacy in two 12-week controlled) Tj ET
+BT /F1 8.8 Tf 44 601.5 Td (clinical studies of 578 pediatric patients aged 6 to 12 years with autism spectrum disorders) Tj ET
+BT /F1 8.8 Tf 44 587.3 Td (\(ASD\), including autism, Asperger's disorder and Pervasive Development Disorder - Not) Tj ET
+BT /F1 8.8 Tf 44 573.1 Td (Otherwise Specified \(PDD-NOS\).") Tj ET
+BT /F1 8.5 Tf 44 558.7 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 544.8 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 530.9 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 515.8 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 501.9 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 480.8 Td (T10 \(Review #49\) - Metilfenidato | Gravidade proposta: [MODERADA] | Faixa etaria da) Tj ET
+BT /F2 10 Tf 44 465.4 Td (bula: 6 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 449.8 Td (Identificadores oficiais: RxCUI=6901 | Registro ANVISA=167730584 | Versao) Tj ET
+BT /F1 8.5 Tf 44 435.9 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 421.8 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(DailyMed) Tj ET
+BT /F1 9 Tf 44 407.4 Td (SPL \(NLM\), Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 393.0 Td (Metilfenidato.) Tj ET
+BT /F1 8.5 Tf 44 378.4 Td (Fonte oficial e referencia: DailyMed SPL \(NLM\) | DailyMed SPL) Tj ET
+BT /F1 8.5 Tf 44 364.5 Td (setid=e45c75dc-d381-475b-b649-a871c8a36e60 \(publicado=Dec 09, 2026, versao=13\) | Se\347\343o:) Tj ET
+BT /F1 8.5 Tf 44 350.6 Td (Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 336.5 Td (Trecho oficial da bula: "Pediatric patients 6 years of age and older who are not growing or) Tj ET
+BT /F1 8.8 Tf 44 322.3 Td (gaining weight as expected may need to have their Methylphenidate HCl Extended-Release) Tj ET
+BT /F1 8.8 Tf 44 308.1 Td (Capsules CD treatment interrupted [see Warnings and Precautions \( 5.6 \)] .") Tj ET
+BT /F1 8.5 Tf 44 293.7 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 279.8 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 265.9 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 250.8 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 236.9 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 215.8 Td (T11 \(Review #51\) - Risperidona | Gravidade proposta: [MODERADA] | Faixa etaria da) Tj ET
+BT /F2 10 Tf 44 200.4 Td (bula: 5 a 16 anos) Tj ET
+BT /F1 8.5 Tf 44 184.8 Td (Identificadores oficiais: RxCUI=35636 | Registro ANVISA=103920197 | Versao) Tj ET
+BT /F1 8.5 Tf 44 170.9 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 156.8 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 142.4 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 128.0 Td (Risperidona.) Tj ET
+BT /F1 8.5 Tf 44 113.4 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 99.5 Td (id=551501ac-3180-b88f-e063-6294a90ab592 \(set_id=03d3b52d-3a7d-4595-84c9-332da6ca9171,) Tj ET
+BT /F1 8.5 Tf 44 85.6 Td (effective_time=20260625\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 8 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 22 0 R >>
+endobj
+22 0 obj
+<< /Length 5208 >>
+stream
+BT /F1 8.8 Tf 44 795.0 Td (Trecho oficial da bula: "Autistic Disorder The efficacy and safety of risperidone tablets in) Tj ET
+BT /F1 8.8 Tf 44 780.8 Td (the treatment of irritability associated with autistic disorder were established in two) Tj ET
+BT /F1 8.8 Tf 44 766.6 Td (8-week, double-blind, placebo-controlled trials in 156 children and adolescent patients, aged) Tj ET
+BT /F1 8.8 Tf 44 752.4 Td (5 to 16 years [see Indications and Usage \(1.3\) , Adverse Reactions \(6.1\) and Clinical Studies) Tj ET
+BT /F1 8.8 Tf 44 738.2 Td (\(14.4\) ] .") Tj ET
+BT /F1 8.5 Tf 44 723.8 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 709.9 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 696.0 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 680.9 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 667.0 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 645.9 Td (T12 \(Review #52\) - Rivastigmina | Gravidade proposta: [MODERADA] | Faixa etaria da) Tj ET
+BT /F2 10 Tf 44 630.5 Td (bula: 0 a 18 anos) Tj ET
+BT /F1 8.5 Tf 44 614.9 Td (Identificadores oficiais: RxCUI=183379 | Registro ANVISA=105730771 | Versao) Tj ET
+BT /F1 8.5 Tf 44 601.0 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 586.9 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 572.5 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 558.1 Td (Rivastigmina.) Tj ET
+BT /F1 8.5 Tf 44 543.5 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 529.6 Td (id=0044f1d7-613c-4611-8481-13032c8cb390 \(set_id=0044f1d7-613c-4611-8481-13032c8cb390,) Tj ET
+BT /F1 8.5 Tf 44 515.7 Td (effective_time=20220321\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 501.6 Td (Trecho oficial da bula: "The use of rivastigmine tartrate in pediatric patients \(below 18) Tj ET
+BT /F1 8.8 Tf 44 487.4 Td (years of age\) is not recommended.") Tj ET
+BT /F1 8.5 Tf 44 473.0 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 459.1 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 445.2 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 430.1 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 416.2 Td (__________________________________) Tj ET
+BT /F2 10 Tf 44 395.1 Td (T13 \(Review #53\) - Zolpidem | Gravidade proposta: [MODERADA] | Faixa etaria da bula:) Tj ET
+BT /F2 10 Tf 44 379.7 Td (0 a 17 anos) Tj ET
+BT /F1 8.5 Tf 44 364.1 Td (Identificadores oficiais: RxCUI=39993 | Registro ANVISA=103720291 | Versao) Tj ET
+BT /F1 8.5 Tf 44 350.2 Td (staging=1.1.0-atencao-especial-alzheimer-tea) Tj ET
+BT /F1 9 Tf 44 336.1 Td (Regra / Risco: Aten\347\343o especial \(TEA / uso pedi\341trico em crian\347as\): bula oficial \(openFDA) Tj ET
+BT /F1 9 Tf 44 321.7 Td (Drug Labeling, Pediatric Use \(LOINC 34081-0\)\) registra aviso pedi\341trico/TEA relevante para) Tj ET
+BT /F1 9 Tf 44 307.3 Td (Zolpidem.) Tj ET
+BT /F1 8.5 Tf 44 292.7 Td (Fonte oficial e referencia: openFDA Drug Labeling | openFDA Drug Label) Tj ET
+BT /F1 8.5 Tf 44 278.8 Td (id=69a3d187-578f-4e49-b8b3-109219a7bdf6 \(set_id=021153ce-fe27-4ed1-8d88-b4157b0ed734,) Tj ET
+BT /F1 8.5 Tf 44 264.9 Td (effective_time=20231116\) | Se\347\343o: Pediatric Use \(LOINC 34081-0\)) Tj ET
+BT /F1 8.8 Tf 44 250.8 Td (Trecho oficial da bula: "Safety and effectiveness of Zolpidem in pediatric patients below the) Tj ET
+BT /F1 8.8 Tf 44 236.6 Td (age of 18 years have not been established.") Tj ET
+BT /F1 8.5 Tf 44 222.2 Td (Nota informativa proposta: Informa\347\343o extra\355da de bula oficial em staging para revis\343o) Tj ET
+BT /F1 8.5 Tf 44 208.3 Td (m\351dica/farmac\352utica. Este aplicativo apenas informa e alerta; converse com um m\351dico ou) Tj ET
+BT /F1 8.5 Tf 44 194.4 Td (farmac\352utico antes de qualquer mudan\347a no tratamento.) Tj ET
+BT /F2 8.5 Tf 44 179.3 Td (Decisao clinica: [ ] Aprovar [ ] Rejeitar [ ] Ajustar \(gravidade/texto\):) Tj ET
+BT /F2 8.5 Tf 44 165.4 Td (__________________________________) Tj ET
+BT /F2 11 Tf 44 144.3 Td (DECLARACAO E ASSINATURA DO REVISOR CLINICO \(REGRA 5\)) Tj ET
+BT /F1 9 Tf 44 124.7 Td (Declaro que revisei os itens acima extraidos de bulas oficiais em staging e que somente os) Tj ET
+BT /F1 9 Tf 44 110.3 Td (itens marcados como APROVADOS \(ou AJUSTADOS conforme observacao\) estao autorizados para) Tj ET
+BT /F1 9 Tf 44 95.9 Td (publicacao na base estruturada do InteracaoMed.) Tj ET
+BT /F1 9.5 Tf 44 73.3 Td (Nome completo do medico / farmaceutico:) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 9 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 24 0 R >>
+endobj
+24 0 obj
+<< /Length 531 >>
+stream
+BT /F1 9.5 Tf 44 795.0 Td (___________________________________________________) Tj ET
+BT /F1 9.5 Tf 44 773.9 Td (Registro profissional \(CRM / CRF / UF\): _______________________ Data: ____/____/________) Tj ET
+BT /F1 9.5 Tf 44 750.8 Td (Assinatura:) Tj ET
+BT /F1 9.5 Tf 44 735.9 Td (______________________________________________________________________________) Tj ET
+BT /F1 7.8 Tf 44 30 Td (Pagina 10 de 10 | Staging 1.1.0-atencao-especial-alzheimer-tea \(NAO PUBLICADO - Regra 5\) | Producao ativa: 0.3.0-motor-ficticio) Tj ET
+endstream
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000183 00000 n 
+0000000280 00000 n 
+0000000382 00000 n 
+0000000518 00000 n 
+0000005817 00000 n 
+0000005953 00000 n 
+0000011503 00000 n 
+0000011640 00000 n 
+0000017104 00000 n 
+0000017242 00000 n 
+0000022717 00000 n 
+0000022855 00000 n 
+0000028134 00000 n 
+0000028272 00000 n 
+0000033773 00000 n 
+0000033911 00000 n 
+0000039274 00000 n 
+0000039412 00000 n 
+0000044631 00000 n 
+0000044769 00000 n 
+0000050029 00000 n 
+0000050167 00000 n 
+trailer
+<< /Size 25 /Root 1 0 R >>
+startxref
+50749
+%%EOF

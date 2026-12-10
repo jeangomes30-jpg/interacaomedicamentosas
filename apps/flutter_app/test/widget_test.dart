@@ -33,11 +33,13 @@ class _FakeBackend {
     this.consentActive = true,
     this.planCode = 'gratuito',
     this.rejectToken = false,
+    this.includeSpecialAttention = false,
   });
 
   bool consentActive;
   String planCode;
   bool rejectToken;
+  bool includeSpecialAttention;
 
   Map<String, dynamic> get _planJson {
     return switch (planCode) {
@@ -189,9 +191,14 @@ class _FakeBackend {
               'apelido': 'Perfil Ficticio Principal',
               'idade': 68,
               'alergias': ['Sulfamida Ficticia'],
-              'condicoes': ['Condicao renal ficticia'],
+              'condicoes': includeSpecialAttention
+                  ? ['doenca_alzheimer', 'tea_transtorno_espectro_autista']
+                  : ['Condicao renal ficticia'],
               'observacoes_saude': 'Observacao ficticia',
               'gestante_ou_lactante': 'nao',
+              'responsavel_cuidador': includeSpecialAttention
+                  ? 'Cuidador Ficticio Responsavel'
+                  : null,
               'criptografia': 'aes-256-gcm-v1',
               'criado_em': '2026-12-10T00:00:00.000Z',
               'atualizado_em': '2026-12-10T00:00:00.000Z',
@@ -257,6 +264,10 @@ class _FakeBackend {
                   'principio_ativo': 'Alfamida Ficticia',
                   'sinonimos': ['Alfacaps'],
                   'posologia_observacao': null,
+                  'atencao_especial_grupos':
+                      includeSpecialAttention ? ['alzheimer'] : [],
+                  'atencao_especial_gravidade_maxima':
+                      includeSpecialAttention ? 'grave' : null,
                 },
                 {
                   'id': 'item-2',
@@ -301,7 +312,32 @@ class _FakeBackend {
             'leves': 0,
             'sem_interacao_conhecida': 1,
             'alertas_perfil': 1,
+            'atencao_especial': includeSpecialAttention ? 1 : 0,
           },
+          'atencao_especial': includeSpecialAttention
+              ? [
+                  {
+                    'grupo': 'alzheimer',
+                    'grupo_rotulo': 'Doença de Alzheimer',
+                    'medicamento': {
+                      'id': 1,
+                      'nome_canonico': 'MedAlfa 500mg',
+                      'principio_ativo': 'Alfamida Ficticia',
+                    },
+                    'gravidade': 'grave',
+                    'resumo':
+                        'Regra ficticia de teste para Alzheimer em MedAlfa 500mg.',
+                    'nota_informativa':
+                        'Informacao educativa ficticia de teste.',
+                    'criterio':
+                        'Condicao de atencao especial: Doenca de Alzheimer',
+                    'source_name': 'Base Propria InteracaoMed',
+                    'base_version': '0.3.0-motor-ficticio',
+                    'fonte': 'Base Propria InteracaoMed',
+                    'versao_base': '0.3.0-motor-ficticio',
+                  },
+                ]
+              : [],
           'itens': [
             {
               'tipo': 'regra_alergia',
@@ -605,5 +641,76 @@ void main() {
     expect(await storage.readToken(), isNull);
     expect(find.byKey(const ValueKey('auth-email-field')), findsOneWidget);
     expect(find.textContaining('sessão expirou'), findsOneWidget);
+  });
+
+  testWidgets('Atenção especial (Alzheimer e TEA): selos em Perfis/Listas, aviso LGPD para menor no formulário e seção separada no resultado',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final backend = _FakeBackend(
+      consentActive: true,
+      planCode: 'gratuito',
+      includeSpecialAttention: true,
+    );
+    final storage = InMemoryTokenStorage('jwt-ficticio-valido');
+    final apiClient = ApiClient(
+      baseUrl: 'http://localhost:3333',
+      httpClient: backend.buildClient(),
+    );
+
+    await tester.pumpWidget(
+      InteracaoMedApp(
+        healthService: _FakeHealthService(),
+        apiClient: apiClient,
+        tokenStorage: storage,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Resultado mostra secao separada "Atenção especial"
+    await tester.tap(find.byKey(const ValueKey('run-verify-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('special-attention-section')), findsOneWidget);
+    expect(find.text('Atenção especial: Alzheimer'), findsWidgets);
+    expect(
+      find.textContaining('Regra ficticia de teste para Alzheimer'),
+      findsOneWidget,
+    );
+
+    // Listas exibe selo de atencao especial e destaca medicamento
+    await tester.tap(find.text('Listas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Atenção especial: Alzheimer'), findsWidgets);
+    expect(find.text('Atenção especial: TEA'), findsOneWidget);
+
+    // Perfis exibe selos, cuidador e checkboxes/aviso LGPD para menor no formulario
+    await tester.tap(find.text('Perfis'));
+    await tester.pumpAndSettle();
+    expect(find.text('Atenção especial: Alzheimer'), findsOneWidget);
+    expect(find.text('Atenção especial: TEA'), findsOneWidget);
+    expect(find.textContaining('Cuidador Ficticio Responsavel'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('new-profile-button')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('profile-alzheimer-checkbox')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('profile-tea-checkbox')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('profile-responsavel-field')),
+      findsOneWidget,
+    );
+
+    // Digitar idade < 18 exibe aviso LGPD de responsavel legal
+    await tester.enterText(
+      find.byKey(const ValueKey('profile-idade-field')),
+      '7',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Perfil de menor de idade (LGPD)'), findsOneWidget);
   });
 }

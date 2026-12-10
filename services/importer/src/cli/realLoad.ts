@@ -1,14 +1,16 @@
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { Pool } from 'pg';
 import {
+  buildSpecialAttentionPdfInput,
   createAnvisaOpenDataResolver,
   createDailyMedAdapter,
   createHttpRxNormResolver,
   createOpenFdaAdapter,
+  generateSpecialAttentionReviewPdf,
   ImporterPipeline,
   PostgresImporterRepository,
 } from '../index.js';
@@ -145,6 +147,98 @@ const INITIAL_OFFICIAL_TARGETS: OfficialDrugTarget[] = [
     innEn: 'enalapril',
     anvisaAliases: ['maleato de enalapril', 'enalapril'],
     synonyms: ['enalapril', 'enalapril maleate'],
+  },
+];
+
+/**
+ * Conjunto oficial de medicamentos para coleta em openFDA e DailyMed voltada
+ * a extracao de regras candidatas de atencao especial (Doenca de Alzheimer e TEA infantil).
+ * Nenhuma regra e hardcoded aqui — tudo e extraido deterministicamente das bulas oficiais.
+ */
+const SPECIAL_ATTENTION_OFFICIAL_TARGETS: OfficialDrugTarget[] = [
+  {
+    canonicalPt: 'Risperidona',
+    innEn: 'risperidone',
+    anvisaAliases: ['risperidona'],
+    synonyms: ['risperidone'],
+  },
+  {
+    canonicalPt: 'Aripiprazol',
+    innEn: 'aripiprazole',
+    anvisaAliases: ['aripiprazol'],
+    synonyms: ['aripiprazole'],
+  },
+  {
+    canonicalPt: 'Quetiapina',
+    innEn: 'quetiapine',
+    anvisaAliases: ['hemifumarato de quetiapina', 'quetiapina'],
+    synonyms: ['quetiapine', 'quetiapine fumarate'],
+  },
+  {
+    canonicalPt: 'Haloperidol',
+    innEn: 'haloperidol',
+    anvisaAliases: ['haloperidol'],
+    synonyms: ['haloperidol'],
+  },
+  {
+    canonicalPt: 'Donepezila',
+    innEn: 'donepezil',
+    anvisaAliases: ['cloridrato de donepezila', 'donepezila'],
+    synonyms: ['donepezil', 'donepezil hydrochloride'],
+  },
+  {
+    canonicalPt: 'Memantina',
+    innEn: 'memantine',
+    anvisaAliases: ['cloridrato de memantina', 'memantina'],
+    synonyms: ['memantine', 'memantine hydrochloride'],
+  },
+  {
+    canonicalPt: 'Rivastigmina',
+    innEn: 'rivastigmine',
+    anvisaAliases: ['hemitartarato de rivastigmina', 'rivastigmina'],
+    synonyms: ['rivastigmine', 'rivastigmine tartrate'],
+  },
+  {
+    canonicalPt: 'Amitriptilina',
+    innEn: 'amitriptyline',
+    anvisaAliases: ['cloridrato de amitriptilina', 'amitriptilina'],
+    synonyms: ['amitriptyline', 'amitriptyline hydrochloride'],
+  },
+  {
+    canonicalPt: 'Diazepam',
+    innEn: 'diazepam',
+    anvisaAliases: ['diazepam'],
+    synonyms: ['diazepam'],
+  },
+  {
+    canonicalPt: 'Zolpidem',
+    innEn: 'zolpidem',
+    anvisaAliases: ['hemitartarato de zolpidem', 'zolpidem'],
+    synonyms: ['zolpidem', 'zolpidem tartrate'],
+  },
+  {
+    canonicalPt: 'Metilfenidato',
+    innEn: 'methylphenidate',
+    anvisaAliases: ['cloridrato de metilfenidato', 'metilfenidato'],
+    synonyms: ['methylphenidate', 'methylphenidate hydrochloride'],
+  },
+  {
+    canonicalPt: 'Atomoxetina',
+    innEn: 'atomoxetine',
+    anvisaAliases: ['cloridrato de atomoxetina', 'atomoxetina'],
+    synonyms: ['atomoxetine', 'atomoxetine hydrochloride'],
+  },
+  {
+    canonicalPt: 'Acido Valproico',
+    innEn: 'valproic acid',
+    anvisaAliases: ['acido valproico', 'valproato de sodio'],
+    synonyms: ['valproic acid', 'divalproex sodium'],
+  },
+  {
+    canonicalPt: 'Clonidina',
+    innEn: 'clonidine',
+    anvisaAliases: ['cloridrato de clonidina', 'clonidina'],
+    synonyms: ['clonidine', 'clonidine hydrochloride'],
   },
 ];
 
@@ -397,6 +491,173 @@ async function cmdRollback(pool: Pool) {
   );
 }
 
+async function cmdRunSpecialLoad(pool: Pool) {
+  const targetVersion =
+    getArg('--version') ?? '1.1.0-atencao-especial-alzheimer-tea';
+  const outPdfPath =
+    getArg('--out-pdf') ??
+    resolve(
+      __dirname,
+      '../../../../reports/revisao-atencao-especial-alzheimer-tea.pdf',
+    );
+  const sourceName =
+    process.env.KNOWLEDGE_BASE_SOURCE?.trim() || 'Base Propria InteracaoMed';
+  const openFdaApiKey = process.env.OPENFDA_API_KEY?.trim() || null;
+
+  console.log(
+    `[importer] Iniciando carga oficial de Atencao Especial (Alzheimer e TEA, Passos 1 a 6) -> versao alvo: ${targetVersion}`,
+  );
+  console.log('[importer] Carregando indice oficial ANVISA Dados Abertos...');
+
+  const termAliases: Record<string, string[]> = {};
+  for (const t of SPECIAL_ATTENTION_OFFICIAL_TARGETS) {
+    const key = t.canonicalPt
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    termAliases[key] = t.anvisaAliases;
+  }
+
+  const anvisaCachePath = join(tmpdir(), 'interacaomed-anvisa-dados-abertos.csv');
+  const resolveAnvisa = await createAnvisaOpenDataResolver({
+    termAliases,
+    cacheFilePath: anvisaCachePath,
+    timeoutMs: 240000,
+  });
+  console.log(
+    '[importer] Indice ANVISA carregado. Iniciando coleta openFDA + DailyMed para Alzheimer e TEA...',
+  );
+
+  const httpRxNorm = createHttpRxNormResolver();
+  const innByPt = new Map(
+    SPECIAL_ATTENTION_OFFICIAL_TARGETS.map((t) => [
+      t.canonicalPt.toLowerCase(),
+      t.innEn,
+    ]),
+  );
+
+  const adapters: SourceCollectorAdapter[] = [];
+  for (const target of SPECIAL_ATTENTION_OFFICIAL_TARGETS) {
+    adapters.push(
+      createOpenFdaAdapter({
+        searchQuery: `openfda.generic_name:"${target.innEn}" AND (_exists_:geriatric_use OR _exists_:pediatric_use OR _exists_:boxed_warning)`,
+        limit: 1,
+        apiKey: openFdaApiKey,
+        canonicalNameHint: target.canonicalPt,
+        activeIngredientHint: target.innEn,
+        synonymsHint: target.synonyms,
+      }),
+    );
+    adapters.push(
+      createDailyMedAdapter({
+        drugName: target.innEn,
+        pageSize: 3,
+        canonicalNameHint: target.canonicalPt,
+        activeIngredientHint: target.innEn,
+        synonymsHint: target.synonyms,
+        fetchXml: true,
+        firstWithInteractionsOnly: true,
+      }),
+    );
+  }
+
+  const repo = new PostgresImporterRepository(pool);
+  const pipeline = new ImporterPipeline(repo);
+
+  const result = await pipeline.runSteps1To6({
+    targetVersion,
+    sourceName,
+    trigger: 'manual:carga-atencao-especial-alzheimer-tea',
+    adapters,
+    upsertMissingFromOfficialSources: true,
+    resolvers: {
+      async resolveRxNorm(name: string) {
+        const inn = innByPt.get(name.toLowerCase()) ?? name;
+        return httpRxNorm(inn);
+      },
+      resolveAnvisa,
+    },
+  });
+
+  const stagedDocs = await repo.listStagingDocuments(result.batch.id);
+  const activeVersion = await repo.getActiveKnowledgeBaseVersion();
+  const pdfInput = buildSpecialAttentionPdfInput({
+    batchId: result.batch.id,
+    targetVersion: result.batch.targetVersion,
+    activeProductionVersion: activeVersion?.version ?? '0.3.0-motor-ficticio',
+    documentsCollected: stagedDocs.length,
+    medicationsNormalized: result.normalizedMeds.length,
+    rules: result.safetyRuleCandidates,
+    reviews: result.queuedSevereReviews,
+  });
+
+  const pdfBuffer = generateSpecialAttentionReviewPdf(pdfInput);
+  mkdirSync(dirname(outPdfPath), { recursive: true });
+  writeFileSync(outPdfPath, pdfBuffer);
+
+  console.log('\n=== RESUMO DA CARGA DE ATENCAO ESPECIAL EM STAGING (NAO PUBLICADA) ===');
+  console.log(`Batch ID: ${result.batch.id}`);
+  console.log(`Versao alvo: ${result.batch.targetVersion}`);
+  console.log(`Versao ativa em producao (inalterada): ${pdfInput.activeProductionVersion}`);
+  console.log(`Status do lote: ${result.batch.status}`);
+  console.log(`Documentos oficiais coletados: ${stagedDocs.length}`);
+  console.log(`Medicamentos normalizados: ${result.normalizedMeds.length} (completos=${result.normalizedMeds.filter((m) => m.normalizationStatus === 'normalizado').length}, parciais=${result.normalizedMeds.filter((m) => m.normalizationStatus === 'parcial').length})`);
+  console.log(`Regras Alzheimer na fila humana (Parte A): ${pdfInput.alzheimerItems.length}`);
+  console.log(`Regras TEA na fila humana (Parte B): ${pdfInput.teaItems.length}`);
+  console.log(`Regras rejeitadas na validacao automatica: ${pdfInput.rejectedCount}`);
+  console.log(`Relatorio PDF gerado em: ${outPdfPath}`);
+
+  console.log('\n--- PARTE A: ALZHEIMER ---');
+  for (const item of pdfInput.alzheimerItems) {
+    console.log(
+      `  [${item.code} | Review #${item.reviewId}] ${item.rule.medicationName} | gravidade=${item.rule.severity} | fonte=${item.rule.sourceName} | ref=${item.rule.documentReference} | trecho=${item.rule.evidenceExcerpt.slice(0, 140)}`,
+    );
+  }
+  console.log('\n--- PARTE B: TEA ---');
+  for (const item of pdfInput.teaItems) {
+    console.log(
+      `  [${item.code} | Review #${item.reviewId}] ${item.rule.medicationName} (idade ${item.rule.minAge ?? 0}..${item.rule.maxAge ?? 17}) | gravidade=${item.rule.severity} | fonte=${item.rule.sourceName} | ref=${item.rule.documentReference} | trecho=${item.rule.evidenceExcerpt.slice(0, 140)}`,
+    );
+  }
+}
+
+async function cmdExportSpecialPdf(pool: Pool) {
+  const batchId = getArg('--batch');
+  const outPdfPath =
+    getArg('--out-pdf') ??
+    resolve(
+      __dirname,
+      '../../../../reports/revisao-atencao-especial-alzheimer-tea.pdf',
+    );
+  if (!batchId) {
+    throw new Error('Uso: export-special-pdf --batch <uuid> [--out-pdf <caminho>]');
+  }
+  const repo = new PostgresImporterRepository(pool);
+  const batch = await repo.getStagingBatch(batchId);
+  if (!batch) throw new Error(`Lote nao encontrado: ${batchId}`);
+  const docs = await repo.listStagingDocuments(batchId);
+  const meds = await repo.listNormalizedMeds(batchId);
+  const rules = await repo.listSafetyRuleCandidates(batchId);
+  const reviews = await repo.listSevereReviewByBatch(batchId);
+  const activeVersion = await repo.getActiveKnowledgeBaseVersion();
+
+  const pdfInput = buildSpecialAttentionPdfInput({
+    batchId: batch.id,
+    targetVersion: batch.targetVersion,
+    activeProductionVersion: activeVersion?.version ?? '0.3.0-motor-ficticio',
+    documentsCollected: docs.length,
+    medicationsNormalized: meds.length,
+    rules,
+    reviews,
+  });
+  const pdfBuffer = generateSpecialAttentionReviewPdf(pdfInput);
+  mkdirSync(dirname(outPdfPath), { recursive: true });
+  writeFileSync(outPdfPath, pdfBuffer);
+  console.log(
+    `[pdf] Relatorio gerado em ${outPdfPath} (Parte A=${pdfInput.alzheimerItems.length}, Parte B=${pdfInput.teaItems.length}).`,
+  );
+}
+
 async function main() {
   const command = process.argv[2];
   const pool = createPool();
@@ -404,6 +665,12 @@ async function main() {
     switch (command) {
       case 'run-load':
         await cmdRunLoad(pool);
+        break;
+      case 'run-special-load':
+        await cmdRunSpecialLoad(pool);
+        break;
+      case 'export-special-pdf':
+        await cmdExportSpecialPdf(pool);
         break;
       case 'review-list':
         await cmdReviewList(pool);
@@ -419,7 +686,7 @@ async function main() {
         break;
       default:
         console.log(
-          'Comandos: run-load | review-list | review-decide | publish | rollback',
+          'Comandos: run-load | run-special-load | export-special-pdf | review-list | review-decide | publish | rollback',
         );
         process.exitCode = 1;
     }

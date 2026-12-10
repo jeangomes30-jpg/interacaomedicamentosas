@@ -52,9 +52,12 @@ export async function stageCollectedDocuments(options: {
       rawPayload: {
         ...doc.rawPayload,
         sourceUrl: doc.sourceUrl,
+        documentReference:
+          doc.documentReference ?? `${policy.nome} (${doc.externalId})`,
         activeIngredient: doc.activeIngredient ?? null,
         anvisaRegistration: doc.anvisaRegistration ?? null,
         synonyms: doc.synonyms ?? [],
+        labelSections: doc.labelSections ?? null,
         drugInteractionsText: doc.drugInteractionsText,
         researchOnly: policy.researchOnly,
       },

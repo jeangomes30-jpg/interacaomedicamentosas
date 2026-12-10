@@ -40,6 +40,7 @@ export interface EncryptedHealthProfileRecord {
   condicoesEnc: string;
   observacoesSaudeEnc: string;
   gestanteOuLactanteEnc: string;
+  responsavelCuidadorEnc: string | null;
   encryptionVersion: string;
   createdAt: string;
   updatedAt: string;
@@ -159,6 +160,7 @@ export interface ApiRepository {
     condicoesEnc: string;
     observacoesSaudeEnc: string;
     gestanteOuLactanteEnc: string;
+    responsavelCuidadorEnc: string | null;
     encryptionVersion: string;
   }): Promise<EncryptedHealthProfileRecord>;
   updateHealthProfile(input: {
@@ -170,6 +172,7 @@ export interface ApiRepository {
     condicoesEnc: string;
     observacoesSaudeEnc: string;
     gestanteOuLactanteEnc: string;
+    responsavelCuidadorEnc: string | null;
     encryptionVersion: string;
   }): Promise<EncryptedHealthProfileRecord | null>;
   deleteHealthProfile(id: string, userId: string): Promise<boolean>;

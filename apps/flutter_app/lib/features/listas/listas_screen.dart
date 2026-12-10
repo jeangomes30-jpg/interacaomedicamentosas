@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/api_models.dart';
 import '../../core/services/api_client.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/informative_banner.dart';
 
 class ListasScreen extends StatefulWidget {
@@ -227,6 +228,10 @@ class _ListasScreenState extends State<ListasScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final matchingProfiles =
+        _perfis.where((p) => p.id == _selectedProfileId).toList();
+    final HealthProfileModel? selectedProfile =
+        matchingProfiles.isNotEmpty ? matchingProfiles.first : null;
 
     return RefreshIndicator(
       onRefresh: _loadAll,
@@ -301,6 +306,86 @@ class _ListasScreenState extends State<ListasScreen> {
                         _loadListsOnly();
                       },
                     ),
+                    if (selectedProfile != null &&
+                        selectedProfile.hasSpecialAttention) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (selectedProfile.hasAlzheimer)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.tertiaryContainer,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: colors.tertiary.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.psychology_outlined,
+                                    size: 16,
+                                    color: colors.onTertiaryContainer,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'Atenção especial: Alzheimer',
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
+                                        color: colors.onTertiaryContainer,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          if (selectedProfile.hasTea)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.tertiaryContainer,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: colors.tertiary.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.diversity_1_outlined,
+                                    size: 16,
+                                    color: colors.onTertiaryContainer,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'Atenção especial: TEA',
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
+                                        color: colors.onTertiaryContainer,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 12),
                   ],
                   if (_baseMeta != null) ...[
@@ -478,29 +563,127 @@ class _ListasScreenState extends State<ListasScreen> {
                                     style: theme.textTheme.bodySmall,
                                   )
                                 else
-                                  ...list.itens.map(
-                                    (item) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Row(
+                                  ...list.itens.map((item) {
+                                    final hasAlert = item.hasSpecialAttention;
+                                    final sevColors = hasAlert
+                                        ? AppTheme.severityOf(context)
+                                            .forSeverity(
+                                            item.atencaoEspecialGravidadeMaxima ??
+                                                'moderada',
+                                          )
+                                        : null;
+                                    final medText =
+                                        item.posologiaObservacao != null &&
+                                                item.posologiaObservacao!
+                                                    .isNotEmpty
+                                            ? '${item.nomeCanonico} (${item.principioAtivo}) — ${item.posologiaObservacao}'
+                                            : '${item.nomeCanonico} (${item.principioAtivo})';
+
+                                    if (!hasAlert) {
+                                      return Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 6),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Padding(
+                                              padding: EdgeInsets.only(top: 6),
+                                              child: Icon(Icons.circle, size: 7),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                medText,
+                                                style:
+                                                    theme.textTheme.bodyMedium,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }
+
+                                    return Container(
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: sevColors!.background,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: sevColors.border,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          const Icon(Icons.circle, size: 7),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              item.posologiaObservacao != null &&
-                                                      item.posologiaObservacao!
-                                                          .isNotEmpty
-                                                  ? '${item.nomeCanonico} (${item.principioAtivo}) — ${item.posologiaObservacao}'
-                                                  : '${item.nomeCanonico} (${item.principioAtivo})',
-                                              style: theme.textTheme.bodyMedium,
-                                            ),
+                                          Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Icon(
+                                                Icons.priority_high_rounded,
+                                                size: 18,
+                                                color: sevColors.foreground,
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Expanded(
+                                                child: Text(
+                                                  medText,
+                                                  style: theme
+                                                      .textTheme.bodyMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.w700,
+                                                    color: sevColors.foreground,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Wrap(
+                                            spacing: 6,
+                                            runSpacing: 6,
+                                            children: item.atencaoEspecialGrupos
+                                                .map(
+                                                  (g) => Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 3,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: sevColors
+                                                          .badgeBackground,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                        8,
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      SpecialConditionCodes
+                                                          .badgeLabelForGroup(
+                                                        g,
+                                                      ),
+                                                      style: theme
+                                                          .textTheme.labelSmall
+                                                          ?.copyWith(
+                                                        color: sevColors
+                                                            .badgeForeground,
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                )
+                                                .toList(),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  }),
                                 const SizedBox(height: 12),
                                 Align(
                                   alignment: Alignment.centerRight,

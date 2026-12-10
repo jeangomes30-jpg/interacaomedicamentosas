@@ -50,11 +50,18 @@ export async function runScheduledCollection(options: {
 }
 
 /**
- * Extrai a secao SPL LOINC 34073-7 (DRUG INTERACTIONS SECTION) de um XML DailyMed
- * respeitando secoes aninhadas (<section> dentro de <section>) e removendo tags XML.
+ * Extrai uma secao SPL DailyMed por codigo LOINC (ex.: 34073-7 Drug Interactions,
+ * 34066-1 Boxed Warning, 43685-7 Warnings and Precautions, 34082-8 Geriatric Use,
+ * 34081-0 Pediatric Use) respeitando secoes aninhadas e removendo tags XML.
  */
-export function extractDailyMedSection34073(xml: string): string {
-  const codeIdx = xml.search(/<code[^>]*code=["']34073-7["'][^>]*\/?>/i);
+export function extractDailyMedSectionByLoinc(
+  xml: string,
+  loincCode: string,
+): string {
+  const escaped = loincCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const codeIdx = xml.search(
+    new RegExp(`<code[^>]*code=["']${escaped}["'][^>]*\\/?>`, 'i'),
+  );
   if (codeIdx < 0) return '';
 
   const openSectionIdx = xml.lastIndexOf('<section', codeIdx);
@@ -97,6 +104,14 @@ export function extractDailyMedSection34073(xml: string): string {
     .replace(/\s+/g, ' ')
     .replace(/\.\s*\./g, '.')
     .trim();
+}
+
+/**
+ * Extrai a secao SPL LOINC 34073-7 (DRUG INTERACTIONS SECTION) de um XML DailyMed
+ * respeitando secoes aninhadas (<section> dentro de <section>) e removendo tags XML.
+ */
+export function extractDailyMedSection34073(xml: string): string {
+  return extractDailyMedSectionByLoinc(xml, '34073-7');
 }
 
 /**
@@ -146,6 +161,25 @@ export function createOpenFdaAdapter(options: {
         const interactionSections = Array.isArray(entry.drug_interactions)
           ? entry.drug_interactions.map(String)
           : [];
+        const readSection = (field: string): string | undefined => {
+          const val = entry[field];
+          if (!Array.isArray(val) || val.length === 0) return undefined;
+          const joined = val.map(String).join('\n').trim();
+          return joined || undefined;
+        };
+        const labelSections = {
+          boxedWarning: readSection('boxed_warning'),
+          warningsAndCautions:
+            readSection('warnings_and_cautions') ?? readSection('warnings'),
+          geriatricUse: readSection('geriatric_use'),
+          pediatricUse: readSection('pediatric_use'),
+          indicationsAndUsage: readSection('indications_and_usage'),
+        };
+        const externalId = String(entry.id ?? `openfda-${idx}`);
+        const effectiveTime = entry.effective_time
+          ? `effective_time=${String(entry.effective_time)}`
+          : 'sem_data';
+        const setId = entry.set_id ? `set_id=${String(entry.set_id)}` : '';
 
         const synonyms = Array.from(
           new Set(
@@ -162,7 +196,8 @@ export function createOpenFdaAdapter(options: {
         return {
           sourceKey: 'openfda_label',
           sourceUrl: SOURCE_REGISTRY.openfda_label.baseUrl,
-          externalId: String(entry.id ?? `openfda-${idx}`),
+          externalId,
+          documentReference: `openFDA Drug Label id=${externalId}${setId ? ` (${setId}, ${effectiveTime})` : ` (${effectiveTime})`}`,
           medicationName:
             options.canonicalNameHint ??
             genericNames[0] ??
@@ -171,6 +206,7 @@ export function createOpenFdaAdapter(options: {
           activeIngredient:
             options.activeIngredientHint ?? genericNames[0] ?? brandNames[0],
           synonyms,
+          labelSections,
           drugInteractionsText: interactionSections.join('\n'),
           rawPayload: {
             id: entry.id ?? null,
@@ -227,6 +263,15 @@ export function createDailyMedAdapter(options: {
         const entry = items[idx];
         const setid = String(entry.setid ?? `dailymed-${idx}`);
         let interactionsText = String(entry.drug_interactions_section ?? '');
+        let labelSections:
+          | {
+              boxedWarning?: string;
+              warningsAndCautions?: string;
+              geriatricUse?: string;
+              pediatricUse?: string;
+              indicationsAndUsage?: string;
+            }
+          | undefined;
 
         if (!interactionsText.trim() && options.fetchXml !== false && entry.setid) {
           const xmlUrl = `${SOURCE_REGISTRY.dailymed_spl.baseUrl}/${encodeURIComponent(setid)}.xml`;
@@ -241,9 +286,32 @@ export function createDailyMedAdapter(options: {
           }
           const xmlText = await xmlResponse.text();
           interactionsText = extractDailyMedSection34073(xmlText);
+          labelSections = {
+            boxedWarning: extractDailyMedSectionByLoinc(xmlText, '34066-1') || undefined,
+            warningsAndCautions:
+              extractDailyMedSectionByLoinc(xmlText, '43685-7') ||
+              extractDailyMedSectionByLoinc(xmlText, '34071-1') ||
+              undefined,
+            geriatricUse: extractDailyMedSectionByLoinc(xmlText, '34082-8') || undefined,
+            pediatricUse: extractDailyMedSectionByLoinc(xmlText, '34081-0') || undefined,
+            indicationsAndUsage:
+              extractDailyMedSectionByLoinc(xmlText, '34067-9') || undefined,
+          };
         }
 
-        if (options.firstWithInteractionsOnly && !interactionsText.trim()) {
+        const hasAnySpecialSection = Boolean(
+          labelSections &&
+            (labelSections.boxedWarning ||
+              labelSections.geriatricUse ||
+              labelSections.pediatricUse ||
+              labelSections.warningsAndCautions),
+        );
+
+        if (
+          options.firstWithInteractionsOnly &&
+          !interactionsText.trim() &&
+          !hasAnySpecialSection
+        ) {
           continue;
         }
 
@@ -251,6 +319,7 @@ export function createDailyMedAdapter(options: {
           sourceKey: 'dailymed_spl',
           sourceUrl: SOURCE_REGISTRY.dailymed_spl.baseUrl,
           externalId: setid,
+          documentReference: `DailyMed SPL setid=${setid} (publicado=${String(entry.published_date ?? 'sem_data')}, versao=${String(entry.spl_version ?? 'n/a')})`,
           medicationName:
             options.canonicalNameHint ?? String(entry.title ?? options.drugName),
           activeIngredient: options.activeIngredientHint ?? options.drugName,
@@ -261,6 +330,7 @@ export function createDailyMedAdapter(options: {
                 .filter(Boolean),
             ),
           ),
+          labelSections,
           drugInteractionsText: interactionsText,
           rawPayload: {
             setid,
@@ -271,7 +341,10 @@ export function createDailyMedAdapter(options: {
           },
         });
 
-        if (options.firstWithInteractionsOnly && interactionsText.trim()) {
+        if (
+          options.firstWithInteractionsOnly &&
+          (interactionsText.trim() || hasAnySpecialSection)
+        ) {
           break;
         }
       }

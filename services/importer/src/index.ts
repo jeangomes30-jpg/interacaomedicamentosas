@@ -17,6 +17,7 @@ export {
   createDailyMedAdapter,
   createOpenFdaAdapter,
   extractDailyMedSection34073,
+  extractDailyMedSectionByLoinc,
   runScheduledCollection,
   startImportSchedule,
 } from './pipeline/step1_scheduler.js';
@@ -27,8 +28,14 @@ export {
   normalizeAnvisaRegistration,
   normalizeStagedMedications,
 } from './pipeline/step3_normalizer.js';
-export { extractCandidatePairs } from './pipeline/step4_extractor.js';
-export { validateCandidatePairs } from './pipeline/step5_validator.js';
+export {
+  extractCandidatePairs,
+  extractSpecialAttentionRules,
+} from './pipeline/step4_extractor.js';
+export {
+  validateCandidatePairs,
+  validateSpecialAttentionRules,
+} from './pipeline/step5_validator.js';
 export {
   enqueueSevereAlertsForReview,
   submitHumanReviewDecision,
@@ -37,6 +44,10 @@ export { publishStagedBatch } from './pipeline/step7_publisher.js';
 export { rollbackToVersion } from './pipeline/step8_rollback.js';
 export { InMemoryImporterRepository } from './repositories/memory.js';
 export { PostgresImporterRepository } from './repositories/postgres.js';
+export {
+  buildSpecialAttentionPdfInput,
+  generateSpecialAttentionReviewPdf,
+} from './reports/specialAttentionReviewPdf.js';
 export {
   assertAllowedSourceUrl,
   FORBIDDEN_ENDPOINTS,

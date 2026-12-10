@@ -403,8 +403,27 @@ class _VerificarScreenState extends State<VerificarScreen> {
                   if (_result != null) ...[
                     const SizedBox(height: 16),
                     _buildResultHeader(context, _result!),
+                    if (_result!.atencaoEspecial.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _buildSpecialAttentionSection(
+                        context,
+                        _result!.atencaoEspecial,
+                        severityPalette,
+                      ),
+                    ],
                     const SizedBox(height: 12),
-                    if (_result!.itens.isEmpty)
+                    if (_result!.atencaoEspecial.isNotEmpty &&
+                        _result!.itens.isNotEmpty) ...[
+                      Text(
+                        'Interações entre medicamentos e regras gerais',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (_result!.itens.isEmpty &&
+                        _result!.atencaoEspecial.isEmpty)
                       const Card(
                         child: Padding(
                           padding: EdgeInsets.all(16),
@@ -493,11 +512,205 @@ class _VerificarScreenState extends State<VerificarScreen> {
                       'Sem interação conhecida: ${res.resumo.semInteracaoConhecida}',
                   colors: palette.nenhuma,
                 ),
+                if (res.resumo.atencaoEspecial > 0)
+                  _SummaryBadge(
+                    label: 'Atenção especial: ${res.resumo.atencaoEspecial}',
+                    colors: palette.grave,
+                  ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSpecialAttentionSection(
+    BuildContext context,
+    List<SpecialAttentionItemModel> items,
+    AppSeverityPalette severityPalette,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Column(
+      key: const ValueKey('special-attention-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.health_and_safety_outlined, color: colors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Atenção especial',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Avisos registrados na nossa base própria para perfis com Doença de Alzheimer ou TEA. Este app apenas informa — procure o médico ou farmacêutico antes de qualquer mudança no tratamento.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...items.map((item) {
+          final sevColors = severityPalette.forSeverity(item.gravidade);
+          final isGrave = item.gravidade.toLowerCase() == 'grave';
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Card(
+              color: sevColors.background,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: sevColors.border,
+                  width: isGrave ? 2 : 1.5,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: sevColors.badgeBackground,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            _severityLabel(item.gravidade),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: sevColors.badgeForeground,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.tertiaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            SpecialConditionCodes.badgeLabelForGroup(
+                              item.grupo,
+                            ),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onTertiaryContainer,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${item.medicamento.nomeCanonico} (${item.medicamento.principioAtivo})',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: sevColors.foreground,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.resumo,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: sevColors.foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (item.criterio.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        item.criterio,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: sevColors.foreground,
+                        ),
+                      ),
+                    ],
+                    if (item.notaInformativa.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        item.notaInformativa,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: sevColors.foreground.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color:
+                            sevColors.badgeBackground.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.local_hospital_outlined,
+                            size: 18,
+                            color: sevColors.foreground,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Este app apenas informa — procure o médico ou farmacêutico antes de qualquer mudança no tratamento.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: sevColors.foreground,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          'Fonte: ${item.sourceName}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: sevColors.foreground.withValues(alpha: 0.85),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          'Versão da base: ${item.baseVersion}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: sevColors.foreground.withValues(alpha: 0.85),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ],
     );
   }
 
