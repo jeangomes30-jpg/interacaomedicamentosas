@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import test from 'node:test';
 import { buildApp } from '../../services/api/dist/app.js';
-import { signWebhookPayload } from '../../services/api/dist/billing/entitlements.js';
+import {
+  createDefaultMobileStoreVerifier,
+  createDefaultWebBillingGateway,
+  signWebhookPayload,
+} from '../../services/api/dist/billing/entitlements.js';
 import { loadApiEnv } from '../../services/api/dist/config/env.js';
 import { InMemoryApiRepository } from '../../services/api/dist/repositories/memory.js';
 
@@ -26,6 +30,8 @@ async function createBillingTestServer() {
   const app = await buildApp({
     env,
     repo,
+    mobileVerifier: createDefaultMobileStoreVerifier(),
+    webGateway: createDefaultWebBillingGateway(),
     db: {
       pool: null,
       async checkHealth() {

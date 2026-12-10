@@ -11,6 +11,16 @@ import type {
   SubscriptionStatus,
 } from '../repositories/types.js';
 
+export class BillingNotConfiguredError extends Error {
+  constructor(
+    message: string,
+    readonly missingVars: string[] = [],
+  ) {
+    super(message);
+    this.name = 'BillingNotConfiguredError';
+  }
+}
+
 export interface MobileReceiptValidationInput {
   loja: 'google_play' | 'app_store';
   produtoId: string;

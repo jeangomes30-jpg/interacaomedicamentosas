@@ -1,13 +1,17 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import {
-  createDefaultMobileStoreVerifier,
-  createDefaultWebBillingGateway,
+  createAsaasWebBillingGateway,
+  normalizeAsaasWebhookBody,
+} from '../billing/asaasGateway.js';
+import {
+  BillingNotConfiguredError,
   syncUserEntitlement,
   verifyWebhookSignature,
   type MobileStoreVerifier,
   type WebBillingGateway,
 } from '../billing/entitlements.js';
+import { createMobileStoreVerifier } from '../billing/mobileStores.js';
 import type { ApiEnv } from '../config/env.js';
 import {
   getPlanPolicy,
@@ -68,8 +72,8 @@ export async function registerBillingRoutes(
   deps: BillingRouteDeps,
 ): Promise<void> {
   const mobileVerifier =
-    deps.mobileVerifier ?? createDefaultMobileStoreVerifier();
-  const webGateway = deps.webGateway ?? createDefaultWebBillingGateway();
+    deps.mobileVerifier ?? createMobileStoreVerifier(deps.env);
+  const webGateway = deps.webGateway ?? createAsaasWebBillingGateway(deps.env);
 
   // Catalogo autoritativo de planos servido pelo backend (nunca somente no app)
   app.get('/planos', async (_request, reply) => {
@@ -136,11 +140,24 @@ export async function registerBillingRoutes(
       });
     }
 
-    const verification = await mobileVerifier.verifyReceipt({
-      loja,
-      produtoId,
-      purchaseToken,
-    });
+    let verification;
+    try {
+      verification = await mobileVerifier.verifyReceipt({
+        loja,
+        produtoId,
+        purchaseToken,
+      });
+    } catch (err) {
+      if (err instanceof BillingNotConfiguredError) {
+        return reply.code(503).send({
+          codigo: 'COBRANCA_NAO_CONFIGURADA',
+          erro: err.message,
+          variaveis_pendentes: err.missingVars,
+          alertas_graves_sempre_gratuitos: true,
+        });
+      }
+      throw err;
+    }
     if (!verification.valid || !verification.plano || !verification.externalSubscriptionId) {
       return reply.code(400).send({
         codigo: 'RECIBO_MOBILE_INVALIDO',
@@ -206,13 +223,26 @@ export async function registerBillingRoutes(
       });
     }
 
-    const checkout = await webGateway.createCheckout({
-      userId: user.id,
-      email: user.email,
-      plano,
-      metodo,
-      checkoutBaseUrl: deps.env.billingWebCheckoutBaseUrl,
-    });
+    let checkout;
+    try {
+      checkout = await webGateway.createCheckout({
+        userId: user.id,
+        email: user.email,
+        plano,
+        metodo,
+        checkoutBaseUrl: deps.env.billingWebCheckoutBaseUrl,
+      });
+    } catch (err) {
+      if (err instanceof BillingNotConfiguredError) {
+        return reply.code(503).send({
+          codigo: 'COBRANCA_NAO_CONFIGURADA',
+          erro: err.message,
+          variaveis_pendentes: err.missingVars,
+          alertas_graves_sempre_gratuitos: true,
+        });
+      }
+      throw err;
+    }
 
     const sub = await deps.repo.upsertSubscription({
       id: randomUUID(),
@@ -394,30 +424,41 @@ export async function registerBillingRoutes(
     const body = (request.body ?? {}) as Record<string, unknown>;
     const rawBody = JSON.stringify(body);
     const signature = request.headers['x-billing-signature'] as string | undefined;
+    const asaasToken = request.headers['asaas-access-token'] as string | undefined;
 
-    if (
-      !verifyWebhookSignature(
-        rawBody,
-        signature,
-        deps.env.billingWebWebhookSecret,
-      )
-    ) {
+    const validHmac = verifyWebhookSignature(
+      rawBody,
+      signature,
+      deps.env.billingWebWebhookSecret,
+    );
+    const validAsaasToken = (() => {
+      if (!asaasToken) return false;
+      const a = Buffer.from(asaasToken.trim());
+      const b = Buffer.from(deps.env.billingWebWebhookSecret);
+      return a.length === b.length && timingSafeEqual(a, b);
+    })();
+
+    if (!validHmac && !validAsaasToken) {
       return reply.code(401).send({
         codigo: 'ASSINATURA_WEBHOOK_INVALIDA',
-        erro: 'Assinatura HMAC do webhook web invalida.',
+        erro: 'Assinatura HMAC ou token de autenticacao do webhook web invalido.',
       });
     }
 
+    const normalizedAsaas = normalizeAsaasWebhookBody(body);
     const externalEventId =
-      typeof body.external_event_id === 'string'
+      normalizedAsaas?.externalEventId ??
+      (typeof body.external_event_id === 'string'
         ? body.external_event_id.trim()
-        : '';
+        : '');
     const externalSubscriptionId =
-      typeof body.external_subscription_id === 'string'
+      normalizedAsaas?.externalSubscriptionId ??
+      (typeof body.external_subscription_id === 'string'
         ? body.external_subscription_id.trim()
-        : '';
+        : '');
     const eventType =
-      typeof body.event_type === 'string' ? body.event_type.trim() : '';
+      normalizedAsaas?.eventType ??
+      (typeof body.event_type === 'string' ? body.event_type.trim() : '');
 
     if (!externalEventId || !externalSubscriptionId || !eventType) {
       return reply.code(400).send({

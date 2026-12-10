@@ -343,6 +343,9 @@ class ApiClient {
       case 'CONSENTIMENTO_LGPD_OBRIGATORIO':
         return serverMessage ??
             'É necessário aceitar o termo de consentimento LGPD antes de salvar dados de saúde.';
+      case 'COBRANCA_NAO_CONFIGURADA':
+        return serverMessage ??
+            'A cobrança real ainda não está conectada no servidor. Alertas graves continuam sempre gratuitos.';
       case 'BANCO_NAO_CONFIGURADO':
       case 'JWT_NAO_CONFIGURADO':
       case 'CRIPTOGRAFIA_NAO_CONFIGURADA':

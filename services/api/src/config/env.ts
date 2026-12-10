@@ -14,6 +14,8 @@ if (existsSync(serviceEnvPath)) {
   dotenv.config({ path: serviceEnvPath, override: true });
 }
 
+export type BillingEnvironment = 'sandbox' | 'production';
+
 export interface ApiEnv {
   host: string;
   port: number;
@@ -26,9 +28,31 @@ export interface ApiEnv {
   billingMobileWebhookSecret: string | null;
   billingWebWebhookSecret: string | null;
   billingWebCheckoutBaseUrl: string;
+  asaasEnvironment: BillingEnvironment;
+  asaasApiKey: string | null;
+  asaasPricePremiumBrl: number;
+  asaasPriceFamiliarBrl: number;
+  asaasPriceProfissionalBrl: number;
+  mobileBillingEnvironment: BillingEnvironment;
+  googlePlayPackageName: string;
+  googlePlayServiceAccountJsonBase64: string | null;
+  appleAppStoreBundleId: string;
+  appleAppStoreIssuerId: string | null;
+  appleAppStoreKeyId: string | null;
+  appleAppStorePrivateKeyBase64: string | null;
   lgpdCurrentTermsVersion: string;
   knowledgeBaseSource: string;
   knowledgeBaseVersion: string;
+}
+
+function parsePositiveNumber(raw: string | undefined, fallback: number): number {
+  if (!raw?.trim()) return fallback;
+  const parsed = Number.parseFloat(raw.trim());
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function parseBillingEnv(raw: string | undefined): BillingEnvironment {
+  return raw?.trim().toLowerCase() === 'production' ? 'production' : 'sandbox';
 }
 
 export function loadApiEnv(raw: NodeJS.ProcessEnv = process.env): ApiEnv {
@@ -73,6 +97,27 @@ export function loadApiEnv(raw: NodeJS.ProcessEnv = process.env): ApiEnv {
     billingWebCheckoutBaseUrl:
       raw.BILLING_WEB_CHECKOUT_BASE_URL?.trim() ||
       'https://pagamento.exemplo.ficticio/checkout',
+    asaasEnvironment: parseBillingEnv(raw.ASAAS_ENVIRONMENT),
+    asaasApiKey: raw.ASAAS_API_KEY?.trim() || null,
+    asaasPricePremiumBrl: parsePositiveNumber(raw.ASAAS_PRICE_PREMIUM_BRL, 19.9),
+    asaasPriceFamiliarBrl: parsePositiveNumber(raw.ASAAS_PRICE_FAMILIAR_BRL, 39.9),
+    asaasPriceProfissionalBrl: parsePositiveNumber(
+      raw.ASAAS_PRICE_PROFISSIONAL_BRL,
+      99.9,
+    ),
+    mobileBillingEnvironment: parseBillingEnv(raw.MOBILE_BILLING_ENVIRONMENT),
+    googlePlayPackageName:
+      raw.GOOGLE_PLAY_PACKAGE_NAME?.trim() ||
+      'com.interacaomed.interacaomed_app',
+    googlePlayServiceAccountJsonBase64:
+      raw.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64?.trim() || null,
+    appleAppStoreBundleId:
+      raw.APPLE_APP_STORE_BUNDLE_ID?.trim() ||
+      'com.interacaomed.interacaomedApp',
+    appleAppStoreIssuerId: raw.APPLE_APP_STORE_ISSUER_ID?.trim() || null,
+    appleAppStoreKeyId: raw.APPLE_APP_STORE_KEY_ID?.trim() || null,
+    appleAppStorePrivateKeyBase64:
+      raw.APPLE_APP_STORE_PRIVATE_KEY_BASE64?.trim() || null,
     lgpdCurrentTermsVersion: raw.LGPD_CURRENT_TERMS_VERSION?.trim() || '1.0.0',
     knowledgeBaseSource:
       raw.KNOWLEDGE_BASE_SOURCE?.trim() || 'Base Propria InteracaoMed',
