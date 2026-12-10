@@ -16,11 +16,13 @@ export { ImporterPipeline } from './pipeline/orchestrator.js';
 export {
   createDailyMedAdapter,
   createOpenFdaAdapter,
+  extractDailyMedSection34073,
   runScheduledCollection,
   startImportSchedule,
 } from './pipeline/step1_scheduler.js';
 export { stageCollectedDocuments } from './pipeline/step2_staging.js';
 export {
+  createAnvisaOpenDataResolver,
   createHttpRxNormResolver,
   normalizeAnvisaRegistration,
   normalizeStagedMedications,

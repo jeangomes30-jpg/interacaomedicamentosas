@@ -43,6 +43,44 @@ export class PostgresImporterRepository implements ImporterRepository {
     }));
   }
 
+  async upsertCatalogMedication(input: {
+    canonicalName: string;
+    activeIngredient: string;
+    synonyms: string[];
+    rxcui: string | null;
+    anvisaRegistration: string | null;
+  }): Promise<CatalogMedication> {
+    const result = await this.pool.query(
+      `INSERT INTO medications (canonical_name, active_ingredient, synonyms, rxcui, anvisa_registration)
+       VALUES ($1, $2, $3::text[], $4, $5)
+       ON CONFLICT (canonical_name) DO UPDATE
+       SET active_ingredient = COALESCE(NULLIF(EXCLUDED.active_ingredient, ''), medications.active_ingredient),
+           synonyms = ARRAY(SELECT DISTINCT unnest(medications.synonyms || EXCLUDED.synonyms)),
+           rxcui = COALESCE(EXCLUDED.rxcui, medications.rxcui),
+           anvisa_registration = COALESCE(EXCLUDED.anvisa_registration, medications.anvisa_registration),
+           updated_at = NOW()
+       RETURNING id, canonical_name, active_ingredient, synonyms, rxcui, anvisa_registration`,
+      [
+        input.canonicalName,
+        input.activeIngredient,
+        input.synonyms,
+        input.rxcui,
+        input.anvisaRegistration,
+      ],
+    );
+    const r = result.rows[0];
+    return {
+      id: Number(r.id),
+      canonicalName: String(r.canonical_name),
+      activeIngredient: String(r.active_ingredient),
+      synonyms: Array.isArray(r.synonyms) ? r.synonyms.map(String) : [],
+      rxcui: r.rxcui ? String(r.rxcui) : null,
+      anvisaRegistration: r.anvisa_registration
+        ? String(r.anvisa_registration)
+        : null,
+    };
+  }
+
   async updateMedicationIdentifiers(
     medicationId: number,
     rxcui: string | null,

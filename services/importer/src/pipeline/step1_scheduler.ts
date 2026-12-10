@@ -50,6 +50,56 @@ export async function runScheduledCollection(options: {
 }
 
 /**
+ * Extrai a secao SPL LOINC 34073-7 (DRUG INTERACTIONS SECTION) de um XML DailyMed
+ * respeitando secoes aninhadas (<section> dentro de <section>) e removendo tags XML.
+ */
+export function extractDailyMedSection34073(xml: string): string {
+  const codeIdx = xml.search(/<code[^>]*code=["']34073-7["'][^>]*\/?>/i);
+  if (codeIdx < 0) return '';
+
+  const openSectionIdx = xml.lastIndexOf('<section', codeIdx);
+  if (openSectionIdx < 0) return '';
+
+  const tagRegex = /<\/?section\b[^>]*>/gi;
+  tagRegex.lastIndex = openSectionIdx;
+  let depth = 0;
+  let endIdx = -1;
+  let match: RegExpExecArray | null;
+
+  while ((match = tagRegex.exec(xml)) !== null) {
+    if (match[0].startsWith('</')) {
+      depth -= 1;
+      if (depth === 0) {
+        endIdx = match.index + match[0].length;
+        break;
+      }
+    } else if (!match[0].endsWith('/>')) {
+      depth += 1;
+    }
+  }
+
+  const rawSection =
+    endIdx > openSectionIdx
+      ? xml.slice(openSectionIdx, endIdx)
+      : xml.slice(openSectionIdx, openSectionIdx + 25000);
+
+  return rawSection
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<\/(p|paragraph|item|tr|title|caption|section|list)>/gi, '. ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .replace(/\.\s*\./g, '.')
+    .trim();
+}
+
+/**
  * Adaptador HTTP para openFDA Drug Labeling (secao drug_interactions).
  * Chave opcional OPENFDA_API_KEY lida exclusivamente via variavel de ambiente (Regra 7).
  */
@@ -57,6 +107,9 @@ export function createOpenFdaAdapter(options: {
   searchQuery: string;
   limit?: number;
   apiKey?: string | null;
+  canonicalNameHint?: string;
+  activeIngredientHint?: string;
+  synonymsHint?: string[];
 }): SourceCollectorAdapter {
   const limit = options.limit ?? 10;
   const params = new URLSearchParams({
@@ -73,9 +126,9 @@ export function createOpenFdaAdapter(options: {
     sourceKey: 'openfda_label',
     sourceUrl: url,
     async collect(): Promise<RawCollectedDocument[]> {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(25000) });
       if (!response.ok) {
-        throw new Error(`openFDA retornou HTTP ${response.status}`);
+        throw new Error(`openFDA retornou HTTP ${response.status} para "${options.searchQuery}"`);
       }
       const data = (await response.json()) as {
         results?: Array<Record<string, unknown>>;
@@ -94,14 +147,41 @@ export function createOpenFdaAdapter(options: {
           ? entry.drug_interactions.map(String)
           : [];
 
+        const synonyms = Array.from(
+          new Set(
+            [
+              ...(options.synonymsHint ?? []),
+              ...genericNames,
+              ...brandNames,
+            ]
+              .map((s) => s.trim())
+              .filter(Boolean),
+          ),
+        );
+
         return {
           sourceKey: 'openfda_label',
           sourceUrl: SOURCE_REGISTRY.openfda_label.baseUrl,
           externalId: String(entry.id ?? `openfda-${idx}`),
-          medicationName: brandNames[0] ?? genericNames[0] ?? 'desconhecido',
-          activeIngredient: genericNames[0],
+          medicationName:
+            options.canonicalNameHint ??
+            genericNames[0] ??
+            brandNames[0] ??
+            'desconhecido',
+          activeIngredient:
+            options.activeIngredientHint ?? genericNames[0] ?? brandNames[0],
+          synonyms,
           drugInteractionsText: interactionSections.join('\n'),
-          rawPayload: entry,
+          rawPayload: {
+            id: entry.id ?? null,
+            set_id: entry.set_id ?? null,
+            effective_time: entry.effective_time ?? null,
+            openfda: {
+              generic_name: genericNames,
+              brand_name: brandNames,
+              rxcui: Array.isArray(openfda.rxcui) ? openfda.rxcui.slice(0, 10) : [],
+            },
+          },
         };
       });
     },
@@ -110,10 +190,17 @@ export function createOpenFdaAdapter(options: {
 
 /**
  * Adaptador HTTP para DailyMed SPL (secao LOINC 34073-7 Drug Interactions).
+ * Quando o endpoint de listagem nao traz o texto da secao, busca o XML oficial do SPL
+ * e extrai deterministicamente a secao LOINC 34073-7.
  */
 export function createDailyMedAdapter(options: {
   drugName: string;
   pageSize?: number;
+  canonicalNameHint?: string;
+  activeIngredientHint?: string;
+  synonymsHint?: string[];
+  fetchXml?: boolean;
+  firstWithInteractionsOnly?: boolean;
 }): SourceCollectorAdapter {
   const params = new URLSearchParams({
     drug_name: options.drugName,
@@ -126,22 +213,70 @@ export function createDailyMedAdapter(options: {
     sourceKey: 'dailymed_spl',
     sourceUrl: url,
     async collect(): Promise<RawCollectedDocument[]> {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(25000) });
       if (!response.ok) {
-        throw new Error(`DailyMed retornou HTTP ${response.status}`);
+        throw new Error(`DailyMed retornou HTTP ${response.status} para "${options.drugName}"`);
       }
       const data = (await response.json()) as {
         data?: Array<Record<string, unknown>>;
       };
       const items = data.data ?? [];
-      return items.map((entry, idx) => ({
-        sourceKey: 'dailymed_spl',
-        sourceUrl: SOURCE_REGISTRY.dailymed_spl.baseUrl,
-        externalId: String(entry.setid ?? `dailymed-${idx}`),
-        medicationName: String(entry.title ?? options.drugName),
-        drugInteractionsText: String(entry.drug_interactions_section ?? ''),
-        rawPayload: entry,
-      }));
+      const documents: RawCollectedDocument[] = [];
+
+      for (let idx = 0; idx < items.length; idx++) {
+        const entry = items[idx];
+        const setid = String(entry.setid ?? `dailymed-${idx}`);
+        let interactionsText = String(entry.drug_interactions_section ?? '');
+
+        if (!interactionsText.trim() && options.fetchXml !== false && entry.setid) {
+          const xmlUrl = `${SOURCE_REGISTRY.dailymed_spl.baseUrl}/${encodeURIComponent(setid)}.xml`;
+          assertAllowedSourceUrl(xmlUrl);
+          const xmlResponse = await fetch(xmlUrl, {
+            signal: AbortSignal.timeout(25000),
+          });
+          if (!xmlResponse.ok) {
+            throw new Error(
+              `DailyMed SPL XML retornou HTTP ${xmlResponse.status} para setid=${setid}`,
+            );
+          }
+          const xmlText = await xmlResponse.text();
+          interactionsText = extractDailyMedSection34073(xmlText);
+        }
+
+        if (options.firstWithInteractionsOnly && !interactionsText.trim()) {
+          continue;
+        }
+
+        documents.push({
+          sourceKey: 'dailymed_spl',
+          sourceUrl: SOURCE_REGISTRY.dailymed_spl.baseUrl,
+          externalId: setid,
+          medicationName:
+            options.canonicalNameHint ?? String(entry.title ?? options.drugName),
+          activeIngredient: options.activeIngredientHint ?? options.drugName,
+          synonyms: Array.from(
+            new Set(
+              [...(options.synonymsHint ?? []), options.drugName]
+                .map((s) => s.trim())
+                .filter(Boolean),
+            ),
+          ),
+          drugInteractionsText: interactionsText,
+          rawPayload: {
+            setid,
+            title: entry.title ?? null,
+            spl_version: entry.spl_version ?? null,
+            published_date: entry.published_date ?? null,
+            loinc_section: '34073-7',
+          },
+        });
+
+        if (options.firstWithInteractionsOnly && interactionsText.trim()) {
+          break;
+        }
+      }
+
+      return documents;
     },
   };
 }

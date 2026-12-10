@@ -70,6 +70,42 @@ export class InMemoryImporterRepository implements ImporterRepository {
     }));
   }
 
+  async upsertCatalogMedication(input: {
+    canonicalName: string;
+    activeIngredient: string;
+    synonyms: string[];
+    rxcui: string | null;
+    anvisaRegistration: string | null;
+  }): Promise<CatalogMedication> {
+    const existing = Array.from(this.medications.values()).find(
+      (m) =>
+        m.canonicalName.toLowerCase() === input.canonicalName.toLowerCase() ||
+        (input.rxcui !== null && m.rxcui === input.rxcui),
+    );
+    if (existing) {
+      existing.rxcui = input.rxcui ?? existing.rxcui;
+      existing.anvisaRegistration =
+        input.anvisaRegistration ?? existing.anvisaRegistration;
+      existing.synonyms = Array.from(
+        new Set([...existing.synonyms, ...input.synonyms]),
+      );
+      return { ...existing, synonyms: [...existing.synonyms] };
+    }
+    const nextId =
+      Array.from(this.medications.keys()).reduce((max, id) => Math.max(max, id), 0) +
+      1;
+    const created: CatalogMedication = {
+      id: nextId,
+      canonicalName: input.canonicalName,
+      activeIngredient: input.activeIngredient,
+      synonyms: [...input.synonyms],
+      rxcui: input.rxcui,
+      anvisaRegistration: input.anvisaRegistration,
+    };
+    this.medications.set(nextId, created);
+    return { ...created, synonyms: [...created.synonyms] };
+  }
+
   async updateMedicationIdentifiers(
     medicationId: number,
     rxcui: string | null,

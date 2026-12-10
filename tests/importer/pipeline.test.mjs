@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   assertAllowedSourceUrl,
+  extractDailyMedSection34073,
   ForbiddenSourceError,
   ImporterPipeline,
   InMemoryImporterRepository,
@@ -436,4 +437,55 @@ test('Pipeline completo em 8 passos: staging, RxNorm+ANVISA, openFDA+DailyMed, b
 
   const rolledBackBatch = await repo.getStagingBatch(staged.batch.id);
   assert.equal(rolledBackBatch.status, 'revertido');
+});
+
+test('Parser DailyMed SPL LOINC 34073-7 captura secoes aninhadas e Step 4 prioriza sentenca de maior gravidade', async () => {
+  const sampleXml = `
+    <document>
+      <section ID="S7">
+        <code code="34073-7" displayName="DRUG INTERACTIONS SECTION"/>
+        <title>7 DRUG INTERACTIONS</title>
+        <section ID="S7.1">
+          <title>7.1 MedKapa 5mg</title>
+          <text><paragraph>Concomitant use with MedKapa 5mg is contraindicated due to severe bleeding risk.</paragraph></text>
+        </section>
+      </section>
+    </document>
+  `;
+  const extracted = extractDailyMedSection34073(sampleXml);
+  assert.ok(extracted.includes('7 DRUG INTERACTIONS'));
+  assert.ok(extracted.includes('contraindicated due to severe bleeding risk'));
+
+  const repo = new InMemoryImporterRepository({
+    medications: createFictitiousCatalog(),
+  });
+  const pipeline = new ImporterPipeline(repo);
+  const staged = await pipeline.runSteps1To6({
+    targetVersion: '0.4.1-xml-ficticio',
+    sourceName: 'Base Propria InteracaoMed',
+    adapters: [
+      {
+        sourceKey: 'dailymed_spl',
+        sourceUrl: SOURCE_REGISTRY.dailymed_spl.baseUrl,
+        async collect() {
+          return [
+            {
+              sourceKey: 'dailymed_spl',
+              sourceUrl: SOURCE_REGISTRY.dailymed_spl.baseUrl,
+              externalId: 'spl-nested-001',
+              medicationName: 'MedAlfa 500mg',
+              activeIngredient: 'Alfamida Ficticia',
+              drugInteractionsText: extracted,
+              rawPayload: { loinc: '34073-7' },
+            },
+          ];
+        },
+      },
+    ],
+    resolvers: createFictitiousResolvers(),
+  });
+
+  assert.equal(staged.candidates.length, 1);
+  assert.equal(staged.candidates[0].severity, 'grave');
+  assert.equal(staged.batch.status, 'aguardando_revisao_humana');
 });

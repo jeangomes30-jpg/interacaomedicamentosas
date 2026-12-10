@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "migrate": "tsx src/migrate.ts",
+    "real-load": "node --use-system-ca dist/cli/realLoad.js",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit"
   },

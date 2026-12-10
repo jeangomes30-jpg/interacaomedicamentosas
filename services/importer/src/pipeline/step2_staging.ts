@@ -54,6 +54,7 @@ export async function stageCollectedDocuments(options: {
         sourceUrl: doc.sourceUrl,
         activeIngredient: doc.activeIngredient ?? null,
         anvisaRegistration: doc.anvisaRegistration ?? null,
+        synonyms: doc.synonyms ?? [],
         drugInteractionsText: doc.drugInteractionsText,
         researchOnly: policy.researchOnly,
       },

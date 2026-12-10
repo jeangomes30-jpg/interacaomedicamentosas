@@ -61,6 +61,7 @@ export interface RawCollectedDocument {
   medicationName: string;
   activeIngredient?: string;
   anvisaRegistration?: string;
+  synonyms?: string[];
   /** Secao drug_interactions (openFDA) ou SPL 34073-7 (DailyMed) ou nota de pesquisa */
   drugInteractionsText: string;
   rawPayload: Record<string, unknown>;
@@ -152,6 +153,13 @@ export interface KnowledgeBaseSnapshot {
 export interface ImporterRepository {
   // Catalog & Production
   listMedications(): Promise<CatalogMedication[]>;
+  upsertCatalogMedication(input: {
+    canonicalName: string;
+    activeIngredient: string;
+    synonyms: string[];
+    rxcui: string | null;
+    anvisaRegistration: string | null;
+  }): Promise<CatalogMedication>;
   updateMedicationIdentifiers(
     medicationId: number,
     rxcui: string | null,

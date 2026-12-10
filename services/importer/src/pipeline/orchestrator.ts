@@ -51,6 +51,7 @@ export class ImporterPipeline {
     trigger?: string;
     adapters: SourceCollectorAdapter[];
     resolvers: NormalizationResolvers;
+    upsertMissingFromOfficialSources?: boolean;
   }): Promise<PipelineStagingResult> {
     // Passo 1: Coleta agendada
     const collected = await runScheduledCollection({
@@ -72,6 +73,7 @@ export class ImporterPipeline {
       repo: this.repo,
       batchId: stagedBatch.id,
       resolvers: options.resolvers,
+      upsertMissingFromOfficialSources: options.upsertMissingFromOfficialSources,
     });
 
     // Passo 4: Extracao de pares candidatos das bulas (openFDA / DailyMed)
